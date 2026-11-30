@@ -551,8 +551,6 @@ The project uses the following packages:
 - `PySide6` for the desktop UI
 - `monitorcontrol` for display input enumeration and switching
 - `pywin32` for Windows COM / WMI access
-- `Pillow` for image support and UI-related utilities
-- `pystray` as a tray helper option in the project ecosystem
 - `sqlite3` (standard library) for activity persistence
 - `json` and `pathlib` (standard library) for config persistence
 
