@@ -30,7 +30,7 @@ uv --version
 If Python is not installed, uv can install a managed Python version:
 
 ```powershell
-uv python install 3.11
+uv python install 3.15
 ```
 
 ## Clone and set up
