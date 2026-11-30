@@ -6,6 +6,8 @@ sidebar_position: 1
 
 This document describes the architecture of Monitor Switcher, including the main data models, hardware integration, persistence layer, event flow, and UI structure.
 
+For fresh-clone setup instructions, see [How to start](./technical-implementation/how-to-start.md).
+
 ## Architecture diagrams
 
 ### Component architecture
