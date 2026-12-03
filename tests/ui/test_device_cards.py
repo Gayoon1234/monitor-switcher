@@ -28,6 +28,13 @@ class UsbServiceStub:
     def get_configured_devices(self):
         return self.configured_devices
 
+    def remove_device(self, device_id):
+        self.configured_devices = [
+            device
+            for device in self.configured_devices
+            if device.id != device_id
+        ]
+
 
 def test_usb_device_cards_show_connection_and_configuration_state(qapp):
     connected_device = UsbDevice(
@@ -72,11 +79,52 @@ def test_my_devices_keeps_usb_cards_in_scrollable_content(qapp):
         DisplayServiceStub(),
         UsbServiceStub(devices, configured_devices),
     )
+    qapp.processEvents()
 
     assert page.device_container.minimumWidth() >= (
         page.device_layout.sizeHint().width()
     )
     assert page.device_scroll_area.widgetResizable() is False
+
+
+def test_my_devices_keeps_remaining_cards_visible_after_delete(qapp):
+    devices = [
+        UsbDevice(f"USB\\DEVICE_{index}", f"Device {index}")
+        for index in range(3)
+    ]
+    configured_devices = [
+        ConfiguredUsbDevice(
+            str(index),
+            device.windows_device_id,
+            f"Device {index}",
+        )
+        for index, device in enumerate(devices)
+    ]
+    usb_service = UsbServiceStub(devices, configured_devices)
+    page = MyDevicesPage(DisplayServiceStub(), usb_service)
+    page.resize(800, 600)
+    page.show()
+    qapp.processEvents()
+
+    page._delete_device(configured_devices[0])
+    qapp.processEvents()
+
+    remaining_cards = [
+        page.device_layout.itemAt(index).widget()
+        for index in range(page.device_layout.count())
+        if page.device_layout.itemAt(index).widget() is not None
+        and hasattr(
+            page.device_layout.itemAt(index).widget(),
+            "nickname_label",
+        )
+    ]
+    assert [
+        card.nickname_label.text()
+        for card in remaining_cards
+    ] == ["Device 1", "Device 2"]
+    assert page.device_container.width() >= (
+        page.device_layout.sizeHint().width()
+    )
 
 
 def test_find_device_keeps_usb_cards_in_scrollable_content(qapp):
