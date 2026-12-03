@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -19,6 +19,12 @@ class MyDevicesPage(QWidget):
 
         self.display_service = display_service
         self.usb_service = usb_service
+
+        self._resize_timer = QTimer(self)
+        self._resize_timer.setSingleShot(True)
+        self._resize_timer.timeout.connect(
+            self._resize_device_container
+        )
 
         if devices_changed is not None:
             devices_changed.connect(self._refresh)
@@ -133,6 +139,9 @@ class MyDevicesPage(QWidget):
             self.device_layout.addWidget(empty_label)
 
         self.device_layout.addStretch()
+        self._resize_timer.start(0)
+
+    def _resize_device_container(self):
         self.device_container.setMinimumSize(
             self.device_layout.sizeHint()
         )
