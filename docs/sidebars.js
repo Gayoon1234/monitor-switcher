@@ -9,7 +9,10 @@ const sidebars = {
         type: 'doc',
         id: 'technical-implementation',
       },
-      items: ['technical-implementation/performance-testing'],
+      items: [
+        'technical-implementation/how-to-start',
+        'technical-implementation/performance-testing',
+      ],
     },
     'road-map',
   ],

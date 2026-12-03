@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QPushButton, QScrollArea, QSizePolicy
 
-from app.models.display import Display, DisplayInput, InputType
+from app.models.display import Display
 from app.models.usb_device import ConfiguredUsbDevice, UsbDevice
 from app.ui.widgets.display_card import DisplayCard
 from app.ui.widgets.usb_device_card import UsbDeviceCard

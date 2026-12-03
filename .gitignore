@@ -15,6 +15,7 @@ dist/
 
 *.log
 activity.db
+.ruff_cache/
 
 # Docusaurus
 docs/node_modules/

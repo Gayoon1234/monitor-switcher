@@ -1,7 +1,7 @@
 ---
 id: performance-testing
 title: Performance Testing
-sidebar_position: 2
+sidebar_position: 3
 ---
 
 > Historical report: the benchmark scripts used to collect these results have
