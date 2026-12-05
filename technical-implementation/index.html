@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="generator" content="Docusaurus v3.10.2">
-<title data-rh="true">Technical implementation | Monitor Switcher</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://gayoon1234.github.io/monitor-switcher/technical-implementation"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Technical implementation | Monitor Switcher"><meta data-rh="true" name="description" content="This document describes the architecture of Monitor Switcher, including the main data models, hardware integration, persistence layer, event flow, and UI structure."><meta data-rh="true" property="og:description" content="This document describes the architecture of Monitor Switcher, including the main data models, hardware integration, persistence layer, event flow, and UI structure."><link data-rh="true" rel="canonical" href="https://gayoon1234.github.io/monitor-switcher/technical-implementation"><link data-rh="true" rel="alternate" href="https://gayoon1234.github.io/monitor-switcher/technical-implementation" hreflang="en"><link data-rh="true" rel="alternate" href="https://gayoon1234.github.io/monitor-switcher/technical-implementation" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Technical implementation","item":"https://gayoon1234.github.io/monitor-switcher/technical-implementation"}]}</script><link rel="stylesheet" href="/monitor-switcher/assets/css/styles.d17e6bcf.css">
-<script src="/monitor-switcher/assets/js/runtime~main.a7df8943.js" defer="defer"></script>
-<script src="/monitor-switcher/assets/js/main.70ca6683.js" defer="defer"></script>
+<title data-rh="true">Technical implementation | Monitor Switcher</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://gayoon1234.github.io/monitor-switcher/technical-implementation"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Technical implementation | Monitor Switcher"><meta data-rh="true" name="description" content="This document describes the architecture of Monitor Switcher, including the main data models, hardware integration, persistence layer, event flow, and UI structure."><meta data-rh="true" property="og:description" content="This document describes the architecture of Monitor Switcher, including the main data models, hardware integration, persistence layer, event flow, and UI structure."><link data-rh="true" rel="canonical" href="https://gayoon1234.github.io/monitor-switcher/technical-implementation"><link data-rh="true" rel="alternate" href="https://gayoon1234.github.io/monitor-switcher/technical-implementation" hreflang="en"><link data-rh="true" rel="alternate" href="https://gayoon1234.github.io/monitor-switcher/technical-implementation" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Technical implementation","item":"https://gayoon1234.github.io/monitor-switcher/technical-implementation"}]}</script><link rel="stylesheet" href="/monitor-switcher/assets/css/styles.8c683e50.css">
+<script src="/monitor-switcher/assets/js/runtime~main.912cd449.js" defer="defer"></script>
+<script src="/monitor-switcher/assets/js/main.aa00777a.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -15,13 +15,13 @@
 <p>For fresh-clone setup instructions, see <a class="" href="/monitor-switcher/technical-implementation/how-to-start">How to start</a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="architecture-diagrams">Architecture diagrams<a href="#architecture-diagrams" class="hash-link" aria-label="Direct link to Architecture diagrams" title="Direct link to Architecture diagrams" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="component-architecture">Component architecture<a href="#component-architecture" class="hash-link" aria-label="Direct link to Component architecture" title="Direct link to Component architecture" translate="no">​</a></h3>
-<!-- -->
+<div><div class="controls_k6SN" role="group" aria-label="Diagram zoom controls"><button type="button" aria-label="Zoom out">-</button><output aria-live="polite">100<!-- -->%</output><button type="button" aria-label="Zoom in">+</button><button type="button" disabled="">Reset</button></div><div class="viewport_NrO7" style="--mermaid-width:100%"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="startup-and-dependency-wiring">Startup and dependency wiring<a href="#startup-and-dependency-wiring" class="hash-link" aria-label="Direct link to Startup and dependency wiring" title="Direct link to Startup and dependency wiring" translate="no">​</a></h3>
-<!-- -->
+<div><div class="controls_k6SN" role="group" aria-label="Diagram zoom controls"><button type="button" aria-label="Zoom out">-</button><output aria-live="polite">100<!-- -->%</output><button type="button" aria-label="Zoom in">+</button><button type="button" disabled="">Reset</button></div><div class="viewport_NrO7" style="--mermaid-width:100%"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="usb-event-and-automation-sequence">USB event and automation sequence<a href="#usb-event-and-automation-sequence" class="hash-link" aria-label="Direct link to USB event and automation sequence" title="Direct link to USB event and automation sequence" translate="no">​</a></h3>
-<!-- -->
+<div><div class="controls_k6SN" role="group" aria-label="Diagram zoom controls"><button type="button" aria-label="Zoom out">-</button><output aria-live="polite">100<!-- -->%</output><button type="button" aria-label="Zoom in">+</button><button type="button" disabled="">Reset</button></div><div class="viewport_NrO7" style="--mermaid-width:100%"></div></div>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="domain-model-relationships">Domain model relationships<a href="#domain-model-relationships" class="hash-link" aria-label="Direct link to Domain model relationships" title="Direct link to Domain model relationships" translate="no">​</a></h3>
-<!-- -->
+<div><div class="controls_k6SN" role="group" aria-label="Diagram zoom controls"><button type="button" aria-label="Zoom out">-</button><output aria-live="polite">100<!-- -->%</output><button type="button" aria-label="Zoom in">+</button><button type="button" disabled="">Reset</button></div><div class="viewport_NrO7" style="--mermaid-width:100%"></div></div>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-system-overview">1. System overview<a href="#1-system-overview" class="hash-link" aria-label="Direct link to 1. System overview" title="Direct link to 1. System overview" translate="no">​</a></h2>
 <p>Monitor Switcher is a Windows desktop application with a layered architecture:</p>
 <ul>
@@ -250,14 +250,22 @@ framework-independent automation engine.</p>
 <code>clear_activity_history()</code> for the Activity page, and publishes activity
 updates through an <code>EventHook</code>.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="65-themeservice">6.5 ThemeService<a href="#65-themeservice" class="hash-link" aria-label="Direct link to 6.5 ThemeService" title="Direct link to 6.5 ThemeService" translate="no">​</a></h3>
-<p><code>ThemeService</code> in <code>app/services/theme_service.py</code> loads and validates application palettes from <code>theme.json</code> and builds a stylesheet for the PySide6 UI. It supports predefined themes such as:</p>
+<p><code>ThemeService</code> in <code>app/services/theme_service.py</code> loads and validates application palettes from <code>theme.json</code> and builds a stylesheet for the PySide6 UI. The JSON file defines the available palettes:</p>
 <ul>
 <li class="">dark</li>
-<li class="">light</li>
 <li class="">hacker</li>
 <li class="">harlequin</li>
 </ul>
-<p>The selected theme is saved between sessions.</p>
+<p>The service contains only the dark fallback palette, used when <code>theme.json</code>
+is missing or a palette omits a color. Additional palettes can be added under
+<code>themes</code> in the JSON file.</p>
+<p>Each palette can customize the danger-button colors (<code>danger_background</code>,
+<code>danger_hover_background</code>, and <code>danger_text</code>), USB connection badge colors
+(<code>device_connected_*</code> and <code>device_disconnected_*</code>), and activity result colors
+(<code>activity_success_*</code> and <code>activity_failed_*</code>). The existing
+<code>configured_*</code> and <code>unconfigured_*</code> colors control USB device cards.</p>
+<p>The selected theme is saved in <code>config.json</code> under <code>settings.active_theme</code>;
+<code>theme.json</code> contains palette definitions only.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="7-ui-layer">7. UI layer<a href="#7-ui-layer" class="hash-link" aria-label="Direct link to 7. UI layer" title="Direct link to 7. UI layer" translate="no">​</a></h2>
 <p>The app uses PySide6 widgets organized around a main window and multiple pages.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="71-mainwindow">7.1 MainWindow<a href="#71-mainwindow" class="hash-link" aria-label="Direct link to 7.1 MainWindow" title="Direct link to 7.1 MainWindow" translate="no">​</a></h3>
