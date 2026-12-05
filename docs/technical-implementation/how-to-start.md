@@ -51,7 +51,8 @@ uv sync
 This creates `.venv` and installs the runtime and development dependencies
 declared in `pyproject.toml` and `uv.lock`. Runtime dependencies include
 PySide6, `monitorcontrol`, and (on Windows) `pywin32`. Development tools include
-pytest and Ruff. You do not need to activate `.venv` when using `uv run`.
+pytest, `pytest-cov`, and Ruff. You do not need to activate `.venv` when using
+`uv run`.
 
 ## Start the app
 
@@ -66,6 +67,20 @@ uv run python main.py
 ```powershell
 uv run pytest
 uv run ruff check .
+```
+
+To run the tests and see code coverage for the `app` package, including
+uncovered line numbers, run:
+
+```powershell
+uv run pytest --cov=app --cov-report=term-missing
+```
+
+To generate and open a detailed HTML coverage report:
+
+```powershell
+uv run pytest --cov=app --cov-report=html
+Start-Process htmlcov\index.html
 ```
 
 To format Python files after making changes:
