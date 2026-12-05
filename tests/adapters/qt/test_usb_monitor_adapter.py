@@ -1,6 +1,8 @@
 import time
 from threading import Event
 
+import pytest
+
 from PySide6.QtCore import QThreadPool, QTimer
 
 from app.adapters.qt.usb_monitor_adapter import QtUsbMonitorAdapter
@@ -109,3 +111,47 @@ def test_adapter_updates_polling_interval_while_running(qapp):
         adapter.stop()
         QThreadPool.globalInstance().waitForDone(2_000)
         qapp.processEvents()
+
+
+@pytest.mark.parametrize(
+    "interval",
+    [0, -1, True, 2_147_483_648, 500.5],
+)
+def test_adapter_rejects_invalid_polling_intervals(qapp, interval):
+    adapter = QtUsbMonitorAdapter(
+        FakeUsbDeviceMonitor(),
+        UsbMonitorService("USB\\TEST_DEVICE"),
+    )
+
+    with pytest.raises(ValueError, match="polling interval"):
+        adapter.set_interval(interval)
+
+
+def test_adapter_ignores_stale_results_after_stop(qapp):
+    monitor = FakeUsbDeviceMonitor()
+    service = UsbMonitorService("USB\\TEST_DEVICE")
+    adapter = QtUsbMonitorAdapter(monitor, service)
+
+    adapter._monitoring = True
+    adapter._generation = 3
+    adapter._poll_in_flight = True
+    adapter.stop()
+
+    adapter._on_poll_completed(3, True)
+
+    assert adapter._poll_in_flight is False
+    assert service.previous_connected is False
+
+
+def test_adapter_clears_poll_in_flight_after_failure(qapp):
+    service = UsbMonitorService("USB\\TEST_DEVICE")
+    adapter = QtUsbMonitorAdapter(FakeUsbDeviceMonitor(), service)
+
+    adapter._monitoring = True
+    adapter._generation = 2
+    adapter._poll_in_flight = True
+
+    adapter._on_poll_failed(2, RuntimeError("WMI unavailable"))
+
+    assert adapter._poll_in_flight is False
+    assert service._baseline_pending is False

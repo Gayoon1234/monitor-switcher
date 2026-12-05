@@ -69,3 +69,27 @@ def test_stop_cancels_pending_baseline():
     service.stop_monitoring()
 
     assert service._baseline_pending is False
+
+
+def test_single_device_mode_rejects_set_state(caplog):
+    service = UsbMonitorService("USB\\TEST_DEVICE")
+
+    service.handle_state({"USB\\TEST_DEVICE"})
+
+    assert "invalid device state" in caplog.text
+
+
+def test_all_device_mode_rejects_boolean_state(caplog):
+    service = UsbMonitorService()
+
+    service.handle_state(True)
+
+    assert "invalid device state" in caplog.text
+
+
+def test_poll_error_after_baseline_is_logged_for_state_check(caplog):
+    service = UsbMonitorService("USB\\TEST_DEVICE")
+
+    service.handle_poll_error(RuntimeError("poll failed"))
+
+    assert "Failed to check USB device state" in caplog.text
