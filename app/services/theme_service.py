@@ -18,6 +18,17 @@ class ThemeService:
             "configured_border": "#4f7d59",
             "unconfigured_background": "#4a4328",
             "unconfigured_border": "#8a7a3a",
+            "device_connected_background": "#29432f",
+            "device_connected_border": "#4f7d59",
+            "device_disconnected_background": "#4a4328",
+            "device_disconnected_border": "#8a7a3a",
+            "activity_success_background": "#29432f",
+            "activity_success_border": "#4f7d59",
+            "activity_failed_background": "#4a4328",
+            "activity_failed_border": "#8a7a3a",
+            "danger_background": "#b42318",
+            "danger_hover_background": "#912018",
+            "danger_text": "#ffffff",
         },
         "light": {
             "background": "#f4f5f7",
@@ -32,6 +43,17 @@ class ThemeService:
             "configured_border": "#81c784",
             "unconfigured_background": "#fff8e1",
             "unconfigured_border": "#ffca28",
+            "device_connected_background": "#e8f5e9",
+            "device_connected_border": "#81c784",
+            "device_disconnected_background": "#fff8e1",
+            "device_disconnected_border": "#ffca28",
+            "activity_success_background": "#e8f5e9",
+            "activity_success_border": "#81c784",
+            "activity_failed_background": "#fff8e1",
+            "activity_failed_border": "#ffca28",
+            "danger_background": "#b42318",
+            "danger_hover_background": "#912018",
+            "danger_text": "#ffffff",
         },
         "hacker": {
             "background": "#000000",
@@ -46,6 +68,17 @@ class ThemeService:
             "configured_border": "#00cc33",
             "unconfigured_background": "#101c08",
             "unconfigured_border": "#67ff00",
+            "device_connected_background": "#08210a",
+            "device_connected_border": "#00cc33",
+            "device_disconnected_background": "#101c08",
+            "device_disconnected_border": "#67ff00",
+            "activity_success_background": "#08210a",
+            "activity_success_border": "#00cc33",
+            "activity_failed_background": "#101c08",
+            "activity_failed_border": "#67ff00",
+            "danger_background": "#b42318",
+            "danger_hover_background": "#912018",
+            "danger_text": "#ffffff",
         },
         "harlequin": {
             "background": "#fff2b2",
@@ -60,6 +93,17 @@ class ThemeService:
             "configured_border": "#287a2a",
             "unconfigured_background": "#ffadad",
             "unconfigured_border": "#a61b45",
+            "device_connected_background": "#b7ef8a",
+            "device_connected_border": "#287a2a",
+            "device_disconnected_background": "#ffadad",
+            "device_disconnected_border": "#a61b45",
+            "activity_success_background": "#b7ef8a",
+            "activity_success_border": "#287a2a",
+            "activity_failed_background": "#ffadad",
+            "activity_failed_border": "#a61b45",
+            "danger_background": "#b42318",
+            "danger_hover_background": "#912018",
+            "danger_text": "#ffffff",
         },
     }
     DEFAULT_COLORS = DEFAULT_THEMES["dark"]
@@ -124,18 +168,29 @@ class ThemeService:
                 font-size: 10px;
                 font-weight: 700;
             }}
-            QLabel#deviceStatus, QLabel#activityStatus {{
-                background-color: {colors["configured_background"]};
-                border: 1px solid {colors["configured_border"]};
+            QLabel#deviceStatus {{
+                background-color: {colors["device_connected_background"]};
+                border: 1px solid {colors["device_connected_border"]};
                 border-radius: 9px;
                 padding: 3px 8px;
                 font-size: 11px;
                 font-weight: 700;
             }}
-            QLabel#deviceStatus[connectionState="disconnected"],
+            QLabel#deviceStatus[connectionState="disconnected"] {{
+                background-color: {colors["device_disconnected_background"]};
+                border-color: {colors["device_disconnected_border"]};
+            }}
+            QLabel#activityStatus {{
+                background-color: {colors["activity_success_background"]};
+                border: 1px solid {colors["activity_success_border"]};
+                border-radius: 9px;
+                padding: 3px 8px;
+                font-size: 11px;
+                font-weight: 700;
+            }}
             QLabel#activityStatus[eventState="failed"] {{
-                background-color: {colors["unconfigured_background"]};
-                border-color: {colors["unconfigured_border"]};
+                background-color: {colors["activity_failed_background"]};
+                border-color: {colors["activity_failed_border"]};
             }}
             QLabel#activityTime {{
                 font-size: 14px;
@@ -198,10 +253,10 @@ class ThemeService:
                 border-radius: 12px;
             }}
             QFrame#activityItem[eventState="success"] {{
-                border-left: 3px solid {colors["configured_border"]};
+                border-left: 3px solid {colors["activity_success_border"]};
             }}
             QFrame#activityItem[eventState="failed"] {{
-                border-left: 3px solid {colors["unconfigured_border"]};
+                border-left: 3px solid {colors["activity_failed_border"]};
             }}
             QListWidget {{
                 background-color: {colors["surface"]};
@@ -283,14 +338,14 @@ class ThemeService:
                 font-weight: 600;
             }}
             QPushButton#dangerButton {{
-                background-color: #b42318;
-                color: #ffffff;
-                border-color: #b42318;
+                background-color: {colors["danger_background"]};
+                color: {colors["danger_text"]};
+                border-color: {colors["danger_background"]};
                 font-weight: 600;
             }}
             QPushButton#dangerButton:hover {{
-                background-color: #912018;
-                border-color: #912018;
+                background-color: {colors["danger_hover_background"]};
+                border-color: {colors["danger_hover_background"]};
             }}
             QLineEdit::placeholder {{
                 color: {colors["muted_text"]};

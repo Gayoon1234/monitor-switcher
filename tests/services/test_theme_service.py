@@ -170,3 +170,32 @@ def test_stylesheet_does_not_add_borders_to_every_frame(tmp_path):
     assert "QScrollBar:horizontal" in stylesheet
     assert "QScrollBar::handle:vertical" in stylesheet
     assert "QScrollBar::handle:horizontal" in stylesheet
+
+
+def test_stylesheet_uses_configurable_status_and_danger_colors(tmp_path):
+    path = tmp_path / "theme.json"
+    path.write_text(
+        json.dumps(
+            {
+                "colors": {
+                    "device_connected_background": "#123456",
+                    "device_disconnected_border": "#234567",
+                    "activity_success_border": "#345678",
+                    "activity_failed_background": "#456789",
+                    "danger_background": "#56789a",
+                    "danger_hover_background": "#6789ab",
+                    "danger_text": "#789abc",
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+    stylesheet = ThemeService(str(path)).get_stylesheet()
+
+    assert "background-color: #123456" in stylesheet
+    assert "border-color: #234567" in stylesheet
+    assert "border-left: 3px solid #345678" in stylesheet
+    assert "background-color: #456789" in stylesheet
+    assert "background-color: #56789a" in stylesheet
+    assert "border-color: #6789ab" in stylesheet
+    assert "color: #789abc" in stylesheet

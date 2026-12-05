@@ -515,6 +515,13 @@ updates through an `EventHook`.
 - hacker
 - harlequin
 
+Each palette can customize the danger-button colors (`danger_background`,
+`danger_hover_background`, and `danger_text`), USB connection badge colors
+(`device_connected_*` and `device_disconnected_*`), and activity result colors
+(`activity_success_*` and `activity_failed_*`). The existing
+`configured_*` and `unconfigured_*` colors continue to control USB device
+cards. Older theme files inherit defaults for any newly added colors.
+
 The selected theme is saved between sessions.
 
 ## 7. UI layer
