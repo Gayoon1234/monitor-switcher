@@ -191,7 +191,7 @@ class SettingsPage(QWidget):
 
     def _update_usb_monitor_button(self, enabled: bool) -> None:
         self.usb_monitor_button.setText(
-            "Click to stop USB device monitoring"
+            "Click to pause USB device monitoring"
             if enabled
             else "Click to start USB device monitoring"
         )

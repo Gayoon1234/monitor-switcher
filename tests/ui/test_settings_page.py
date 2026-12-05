@@ -195,7 +195,7 @@ def test_usb_monitor_settings_emit_changes(tmp_path, qapp):
     page.usb_monitor_interval_changed.connect(intervals.append)
 
     assert page.usb_monitor_button.text() == (
-        "Click to stop USB device monitoring"
+        "Click to pause USB device monitoring"
     )
 
     page.usb_monitor_button.click()
@@ -204,7 +204,7 @@ def test_usb_monitor_settings_emit_changes(tmp_path, qapp):
     )
     page.usb_monitor_button.click()
     assert page.usb_monitor_button.text() == (
-        "Click to stop USB device monitoring"
+        "Click to pause USB device monitoring"
     )
     page.usb_monitor_interval_spinbox.setValue(1000)
 
