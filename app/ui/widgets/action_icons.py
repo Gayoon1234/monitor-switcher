@@ -12,6 +12,9 @@ _ICON_NAMES = {
     "link": "fa5s.link",
     "toggle_on": "fa5s.toggle-on",
     "toggle_off": "fa5s.toggle-off",
+    "arrow_left": "fa5s.arrow-left",
+    "arrow_right": "fa5s.arrow-right",
+    "refresh": "fa5s.sync-alt",
 }
 
 
@@ -22,6 +25,9 @@ def create_action_icon(
         "link",
         "toggle_on",
         "toggle_off",
+        "arrow_left",
+        "arrow_right",
+        "refresh",
     ],
     color: QColor,
 ) -> QIcon:

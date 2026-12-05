@@ -177,6 +177,10 @@ def test_find_device_keeps_usb_cards_in_scrollable_content(qapp):
     device_layout = container.layout()
     refresh_button = page.findChild(QPushButton, "refreshButton")
 
+    assert refresh_button is not None
+    assert refresh_button.text() == ""
+    assert refresh_button.icon().isNull() is False
+    assert refresh_button.accessibleName() == "Refresh devices"
     assert scroll_area.widgetResizable() is True
     assert device_layout.columnStretch(0) == 1
     assert device_layout.columnStretch(1) == 1

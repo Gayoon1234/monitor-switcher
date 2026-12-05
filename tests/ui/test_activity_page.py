@@ -63,6 +63,12 @@ def test_activity_page_paginates_newest_events_first(qapp):
     ]
     page = ActivityPage(activity_history=events, days=None)
 
+    assert page.previous_page_button.text() == ""
+    assert page.previous_page_button.icon().isNull() is False
+    assert page.previous_page_button.accessibleName() == "Previous page"
+    assert page.next_page_button.text() == ""
+    assert page.next_page_button.icon().isNull() is False
+    assert page.next_page_button.accessibleName() == "Next page"
     assert page.activity_container.count() == ActivityPage.PAGE_SIZE
     assert page.page_label.text() == "Page 1 of 2"
     assert page.summary.text() == (

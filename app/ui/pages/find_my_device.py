@@ -1,6 +1,7 @@
 import uuid
 
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import QSize, QTimer, Qt
+from PySide6.QtGui import QPalette
 
 from PySide6.QtWidgets import (
     QFrame,
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.models.usb_device import ConfiguredUsbDevice
+from app.ui.widgets.action_icons import create_action_icon
 from app.ui.widgets.usb_device_card import UsbDeviceCard
 
 
@@ -168,8 +170,20 @@ class FindMyDevicePage(QWidget):
 
         self.content_layout.addWidget(scroll_area, 1)
 
-        refresh_button = QPushButton("Refresh")
+        refresh_button = QPushButton()
         refresh_button.setObjectName("refreshButton")
+        refresh_button.setToolTip("Refresh devices")
+        refresh_button.setAccessibleName("Refresh devices")
+        refresh_button.setIconSize(QSize(18, 18))
+        refresh_button.ensurePolished()
+        refresh_button.setIcon(
+            create_action_icon(
+                "refresh",
+                refresh_button.palette().color(
+                    QPalette.ColorRole.ButtonText
+                ),
+            )
+        )
 
         refresh_button.clicked.connect(
             self._show_all_devices
