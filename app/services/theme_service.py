@@ -345,7 +345,7 @@ class ThemeService:
             QLineEdit::placeholder {{
                 color: {colors["muted_text"]};
             }}
-            QComboBox::drop-down, QSpinBox::drop-down {{
+            QSpinBox::drop-down {{
                 width: 18px;
                 border-left: 1px solid {colors["border"]};
             }}

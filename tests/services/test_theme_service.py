@@ -126,6 +126,13 @@ def test_stylesheet_does_not_add_borders_to_every_frame():
     assert "QScrollBar::handle:horizontal" in stylesheet
 
 
+def test_stylesheet_leaves_combobox_arrow_to_the_native_style():
+    stylesheet = ThemeService(str(THEME_FILE)).get_stylesheet()
+
+    assert "QComboBox::drop-down" not in stylesheet
+    assert "QComboBox::down-arrow" not in stylesheet
+
+
 def test_stable_card_colors_are_deterministic():
     assert get_stable_card_color("device-1") == get_stable_card_color("device-1")
     assert get_stable_card_color("device-1") in {
