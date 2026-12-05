@@ -5,7 +5,6 @@ from pathlib import Path
 
 
 CARD_COLOR_NAMES = (
-    "sky",
     "tangerine",
     "pink",
     "leaf",

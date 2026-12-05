@@ -136,7 +136,6 @@ def test_stylesheet_leaves_combobox_arrow_to_the_native_style():
 def test_stable_card_colors_are_deterministic():
     assert get_stable_card_color("device-1") == get_stable_card_color("device-1")
     assert get_stable_card_color("device-1") in {
-        "sky",
         "tangerine",
         "pink",
         "leaf",
@@ -149,7 +148,12 @@ def test_harlequin_stylesheet_contains_card_palette():
     service.set_active_theme("harlequin")
     stylesheet = service.get_stylesheet()
 
-    assert "background-color: #83C9FF" in stylesheet
+    assert service.card_palettes["harlequin"] == [
+        "#FFAD75",
+        "#FF91B5",
+        "#9DDB69",
+        "#63D3C1",
+    ]
     assert "background-color: #FFAD75" in stylesheet
     assert "background-color: #FF91B5" in stylesheet
     assert "background-color: #9DDB69" in stylesheet
