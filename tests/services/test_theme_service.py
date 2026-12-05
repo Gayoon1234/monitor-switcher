@@ -147,6 +147,14 @@ def test_harlequin_stylesheet_contains_card_palette():
     assert "background-color: #FF91B5" in stylesheet
     assert "background-color: #9DDB69" in stylesheet
     assert "background-color: #63D3C1" in stylesheet
+    for card_name in (
+        "displayCard",
+        "usbDeviceCard",
+        "automationCard",
+        "activityItem",
+        "settingsSectionCard",
+    ):
+        assert f"QFrame#{card_name}[cardColor=" in stylesheet
 
 
 @pytest.mark.parametrize("theme_name", ["dark", "hacker"])

@@ -374,7 +374,14 @@ class ThemeService:
             }}
         """
         card_rules = [
-            f'QWidget[cardColor="{name}"] {{ background-color: {color}; }}'
+            (
+                f'QFrame#displayCard[cardColor="{name}"], '
+                f'QFrame#usbDeviceCard[cardColor="{name}"], '
+                f'QFrame#automationCard[cardColor="{name}"], '
+                f'QFrame#activityItem[cardColor="{name}"], '
+                f'QFrame#settingsSectionCard[cardColor="{name}"] '
+                f'{{ background-color: {color}; }}'
+            )
             for name, color in zip(
                 CARD_COLOR_NAMES,
                 self.card_palettes[self.active_theme],
