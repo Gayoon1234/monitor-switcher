@@ -164,6 +164,47 @@ def test_find_device_keeps_usb_cards_in_scrollable_content(qapp):
     ).widget() is refresh_button
 
 
+def test_find_device_hides_configured_usb_devices(qapp):
+    configured_device = UsbDevice("USB\\CONFIGURED", "Configured Device")
+    unconfigured_device = UsbDevice("USB\\NEW", "New Device")
+    configured = ConfiguredUsbDevice(
+        "device-1",
+        configured_device.windows_device_id,
+        "Configured Device",
+    )
+    page = FindMyDevicePage(
+        UsbServiceStub(
+            [configured_device, unconfigured_device],
+            [configured],
+        )
+    )
+    device_layout = page.findChild(QScrollArea).widget().layout()
+
+    cards = [
+        device_layout.itemAt(index).widget()
+        for index in range(device_layout.count())
+        if isinstance(device_layout.itemAt(index).widget(), UsbDeviceCard)
+    ]
+
+    assert len(cards) == 1
+    assert cards[0].device is unconfigured_device
+
+
+def test_find_device_shows_empty_message_when_all_devices_are_configured(qapp):
+    device = UsbDevice("USB\\CONFIGURED", "Configured Device")
+    configured = ConfiguredUsbDevice(
+        "device-1",
+        device.windows_device_id,
+        "Configured Device",
+    )
+    page = FindMyDevicePage(UsbServiceStub([device], [configured]))
+    device_layout = page.findChild(QScrollArea).widget().layout()
+
+    assert device_layout.itemAt(0).widget().text() == (
+        "No unconfigured USB devices found."
+    )
+
+
 def test_display_card_disables_input_selector_when_no_inputs(qapp):
     display = Display(
         id="display-1",
