@@ -15,6 +15,8 @@ _ICON_NAMES = {
     "arrow_left": "fa5s.arrow-left",
     "arrow_right": "fa5s.arrow-right",
     "refresh": "fa5s.sync-alt",
+    "check": "fa5s.check",
+    "times": "fa5s.times",
 }
 
 
@@ -28,6 +30,8 @@ def create_action_icon(
         "arrow_left",
         "arrow_right",
         "refresh",
+        "check",
+        "times",
     ],
     color: QColor,
 ) -> QIcon:
@@ -60,4 +64,19 @@ def set_automation_status_icon(label: QLabel, enabled: bool) -> None:
             icon_name,
             label.palette().color(label.foregroundRole()),
         ).pixmap(QSize(26, 16))
+    )
+
+
+def set_activity_result_icon(label: QLabel, success: bool) -> None:
+    result_text = "Succeeded" if success else "Failed"
+    icon_name = "check" if success else "times"
+    label.setText("")
+    label.setAccessibleName(result_text)
+    label.setToolTip(result_text)
+    label.ensurePolished()
+    label.setPixmap(
+        create_action_icon(
+            icon_name,
+            label.palette().color(label.foregroundRole()),
+        ).pixmap(QSize(16, 16))
     )

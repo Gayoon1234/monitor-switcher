@@ -11,7 +11,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from app.services.theme_service import get_stable_card_color
-from app.ui.widgets.action_icons import create_action_icon
+from app.ui.widgets.action_icons import (
+    create_action_icon,
+    set_activity_result_icon,
+)
 
 
 class ActivityItem(QFrame):
@@ -51,13 +54,14 @@ class ActivityItem(QFrame):
             event.event_type.replace("_", " ").title()
         )
         event_type_label.setObjectName("activityType")
-        result_label = QLabel("Succeeded" if event.success else "Failed")
+        result_label = QLabel()
         result_label.setObjectName("activityStatus")
         result_label.setProperty(
             "eventState",
             "success" if event.success else "failed",
         )
         result_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_activity_result_icon(result_label, event.success)
 
         detail_header.addWidget(event_type_label)
         detail_header.addStretch()

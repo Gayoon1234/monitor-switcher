@@ -30,6 +30,22 @@ def test_activity_page_shows_event_summary_and_newest_first(qapp):
     assert page.activity_container.itemAt(0).widget().property(
         "eventState"
     ) == "failed"
+    failed_status = page.activity_container.itemAt(0).widget().findChild(
+        QLabel,
+        "activityStatus",
+    )
+    assert failed_status.text() == ""
+    assert failed_status.pixmap().isNull() is False
+    assert failed_status.accessibleName() == "Failed"
+    assert failed_status.toolTip() == "Failed"
+    succeeded_status = page.activity_container.itemAt(1).widget().findChild(
+        QLabel,
+        "activityStatus",
+    )
+    assert succeeded_status.text() == ""
+    assert succeeded_status.pixmap().isNull() is False
+    assert succeeded_status.accessibleName() == "Succeeded"
+    assert succeeded_status.toolTip() == "Succeeded"
 
 
 def test_activity_page_can_refresh_to_empty_and_back(qapp):
