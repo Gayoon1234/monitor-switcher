@@ -64,7 +64,6 @@ class ThemeService:
             raise ValueError(f"Unknown theme: {name}")
 
         self.active_theme = name
-        self._save_theme_file()
 
     def get_stylesheet(self) -> str:
         colors = self.themes[self.active_theme]
@@ -295,10 +294,6 @@ class ThemeService:
 
         if "themes" in data:
             self._load_themes(data["themes"])
-            active_theme = data.get("active_theme", "dark")
-            if not isinstance(active_theme, str) or active_theme not in self.themes:
-                raise ValueError(f"Unknown active theme: {active_theme}")
-            self.active_theme = active_theme
             return
 
         self.themes["dark"] = self._merge_colors(
@@ -342,12 +337,3 @@ class ThemeService:
             colors[name] = value
 
         return colors
-
-    def _save_theme_file(self) -> None:
-        data = {
-            "active_theme": self.active_theme,
-            "themes": self.themes,
-        }
-        with self.path.open("w", encoding="utf-8") as file:
-            json.dump(data, file, indent=2)
-            file.write("\n")

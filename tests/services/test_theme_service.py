@@ -19,7 +19,7 @@ def write_theme_file(path, data):
 
 def test_loads_theme_colors_from_json(tmp_path):
     data = read_default_theme()
-    data["active_theme"] = "dark"
+    data["active_theme"] = "harlequin"
     data["themes"]["dark"]["primary"] = "#123456"
     path = tmp_path / "theme.json"
     write_theme_file(path, data)
@@ -27,6 +27,7 @@ def test_loads_theme_colors_from_json(tmp_path):
     service = ThemeService(str(path))
 
     assert service.get_theme_names() == ["dark", "hacker", "harlequin"]
+    assert service.get_active_theme() == "dark"
     assert service.get_color("primary") == "#123456"
     assert "background-color: #123456" in service.get_stylesheet()
 
@@ -73,7 +74,7 @@ def test_get_color_rejects_unknown_name():
         service.get_color("unknown")
 
 
-def test_theme_change_is_saved_and_uses_json_palette(tmp_path):
+def test_theme_change_does_not_write_to_theme_json(tmp_path):
     data = read_default_theme()
     path = tmp_path / "theme.json"
     write_theme_file(path, data)
@@ -84,10 +85,10 @@ def test_theme_change_is_saved_and_uses_json_palette(tmp_path):
     saved_theme = json.loads(path.read_text(encoding="utf-8"))
     assert service.get_active_theme() == "hacker"
     assert service.get_color("primary") == "#00ff41"
-    assert saved_theme["active_theme"] == "hacker"
+    assert "active_theme" not in saved_theme
     assert "hacker" in saved_theme["themes"]
     reloaded_service = ThemeService(str(path))
-    assert reloaded_service.get_active_theme() == "hacker"
+    assert reloaded_service.get_active_theme() == "dark"
 
 
 def test_rejects_unknown_theme_name():

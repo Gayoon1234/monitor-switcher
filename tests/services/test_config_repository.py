@@ -170,6 +170,7 @@ def test_settings_default_values_and_legacy_migration(tmp_path):
         "store_activity_logs": True,
         "usb_monitor_enabled": True,
         "usb_monitor_interval_ms": 500,
+        "active_theme": "dark",
     }
     assert data["other_setting"] == "keep"
     assert "activity_days" not in data

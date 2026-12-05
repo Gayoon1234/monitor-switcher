@@ -35,6 +35,20 @@ def test_theme_selection_emits_selected_theme(tmp_path, qapp):
     assert selected_themes == ["custom"]
 
 
+def test_theme_selection_is_saved_in_application_settings(tmp_path, qapp):
+    service = create_theme_service(tmp_path, include_custom_theme=True)
+    repository = ConfigRepository(tmp_path / "config.json")
+    window = SimpleNamespace(
+        theme_service=service,
+        repository=repository,
+    )
+
+    MainWindow._set_active_theme(window, "custom")
+
+    assert service.get_active_theme() == "custom"
+    assert repository.get_config(ConfigKey.SETTINGS).active_theme == "custom"
+
+
 def test_color_theme_section_uses_activity_history_heading_style(
     tmp_path,
     qapp,

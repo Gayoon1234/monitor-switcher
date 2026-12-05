@@ -160,6 +160,9 @@ class MainWindow(QMainWindow):
 
     def _set_active_theme(self, theme_name):
         self.theme_service.set_active_theme(theme_name)
+        settings = self.repository.get_config(ConfigKey.SETTINGS)
+        settings.active_theme = theme_name
+        self.repository.update_config(ConfigKey.SETTINGS, settings)
         application = QApplication.instance()
         if application is not None:
             application.setStyleSheet(

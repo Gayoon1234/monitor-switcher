@@ -26,6 +26,7 @@ class AppSettings:
     store_activity_logs: bool = True
     usb_monitor_enabled: bool = True
     usb_monitor_interval_ms: int = 500
+    active_theme: str = "dark"
 
 
 @dataclass
@@ -61,6 +62,10 @@ class AppConfig:
             usb_monitor_interval_ms=_positive_int(
                 raw_settings.get("usb_monitor_interval_ms", 500),
                 "usb_monitor_interval_ms",
+            ),
+            active_theme=_string(
+                raw_settings.get("active_theme", "dark"),
+                "active_theme",
             ),
         )
 
@@ -152,6 +157,7 @@ class AppConfig:
                     "usb_monitor_interval_ms": (
                         self.settings.usb_monitor_interval_ms
                     ),
+                    "active_theme": self.settings.active_theme,
                 },
             }
         )

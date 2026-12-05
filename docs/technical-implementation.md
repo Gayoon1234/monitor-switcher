@@ -524,7 +524,8 @@ Each palette can customize the danger-button colors (`danger_background`,
 (`activity_success_*` and `activity_failed_*`). The existing
 `configured_*` and `unconfigured_*` colors control USB device cards.
 
-The selected theme is saved between sessions.
+The selected theme is saved in `config.json` under `settings.active_theme`;
+`theme.json` contains palette definitions only.
 
 ## 7. UI layer
 
