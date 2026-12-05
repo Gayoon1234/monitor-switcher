@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 from app.services.theme_service import get_stable_card_color
+from app.ui.widgets.action_icons import set_connected_status_icon
 
 
 class DisplayCard(QFrame):
@@ -33,10 +34,11 @@ class DisplayCard(QFrame):
         self.name.setObjectName("cardTitle")
         self.name.setWordWrap(True)
 
-        self.status = QLabel("Connected")
+        self.status = QLabel()
         self.status.setObjectName("deviceStatus")
         self.status.setProperty("connectionState", "connected")
         self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_connected_status_icon(self.status)
 
         header = QHBoxLayout()
         header.addWidget(self.name, 1)

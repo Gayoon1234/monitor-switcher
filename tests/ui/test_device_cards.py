@@ -55,10 +55,25 @@ def test_usb_device_cards_show_connection_and_configuration_state(qapp):
     unconfigured_card = UsbDeviceCard(connected_device)
 
     assert configured_card.property("deviceState") == "configured"
-    assert configured_card.findChild(
+    connected_status = configured_card.findChild(
         type(configured_card.nickname_label),
         "deviceStatus",
-    ).text() == "Connected"
+    )
+    assert connected_status.text() == ""
+    assert connected_status.pixmap().isNull() is False
+    assert connected_status.accessibleName() == "Connected"
+    assert connected_status.toolTip() == "Connected"
+    disconnected_card = UsbDeviceCard(
+        connected_device,
+        configured_device=configured_device,
+        connected=False,
+    )
+    disconnected_status = disconnected_card.findChild(
+        type(configured_card.nickname_label),
+        "deviceStatus",
+    )
+    assert disconnected_status.text() == "Disconnected"
+    assert disconnected_status.pixmap().isNull()
     edit_button = configured_card.findChild(QPushButton, "editButton")
     delete_button = configured_card.findChild(QPushButton, "dangerButton")
     assert edit_button is not None
@@ -233,4 +248,8 @@ def test_display_card_disables_input_selector_when_no_inputs(qapp):
     card = DisplayCard(display, DisplayServiceStub())
 
     assert card.objectName() == "displayCard"
+    assert card.status.text() == ""
+    assert card.status.pixmap().isNull() is False
+    assert card.status.accessibleName() == "Connected"
+    assert card.status.toolTip() == "Connected"
     assert not card.input_selector.isEnabled()

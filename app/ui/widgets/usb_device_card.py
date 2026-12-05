@@ -13,7 +13,10 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 from app.services.theme_service import get_stable_card_color
-from app.ui.widgets.action_icons import create_action_icon
+from app.ui.widgets.action_icons import (
+    create_action_icon,
+    set_connected_status_icon,
+)
 
 
 class UsbDeviceCard(QFrame):
@@ -81,13 +84,17 @@ class UsbDeviceCard(QFrame):
         device_name.setObjectName("mutedText")
         device_name.setWordWrap(True)
 
-        status = QLabel("Connected" if connected else "Disconnected")
+        status = QLabel("" if connected else "Disconnected")
         status.setObjectName("deviceStatus")
         status.setProperty(
             "connectionState",
             "connected" if connected else "disconnected",
         )
         status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        if connected:
+            set_connected_status_icon(status)
+        else:
+            status.setAccessibleName("Disconnected")
 
         header.addWidget(self.nickname_label, 1)
         header.addWidget(status)
