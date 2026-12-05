@@ -30,7 +30,7 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.setWindowTitle("Monitor Switcher")
-        self.resize(1000, 700)
+        self.resize(1000, 760)
 
         self.display_service = display_service
         self.usb_service = usb_service
