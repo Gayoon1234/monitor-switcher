@@ -87,10 +87,22 @@ def test_automations_page_summarizes_and_displays_cards(qapp):
     assert page.automations_layout.itemAt(0).widget().objectName() == (
         "automationCard"
     )
-    assert page.automations_layout.itemAt(0).widget().findChild(
+    enabled_status = page.automations_layout.itemAt(0).widget().findChild(
         type(page.empty_state),
         "automationStatus",
-    ).text() == "Enabled"
+    )
+    assert enabled_status.text() == ""
+    assert enabled_status.pixmap().isNull() is False
+    assert enabled_status.accessibleName() == "Enabled"
+    assert enabled_status.toolTip() == "Enabled"
+    disabled_status = page.automations_layout.itemAt(1).widget().findChild(
+        type(page.empty_state),
+        "automationStatus",
+    )
+    assert disabled_status.text() == ""
+    assert disabled_status.pixmap().isNull() is False
+    assert disabled_status.accessibleName() == "Disabled"
+    assert disabled_status.toolTip() == "Disabled"
     card = page.automations_layout.itemAt(0).widget()
     edit_button = card.findChild(QPushButton, "editButton")
     delete_button = card.findChild(QPushButton, "dangerButton")

@@ -11,7 +11,10 @@ from PySide6.QtWidgets import (
 
 from app.models.automation import ActionType, TriggerType
 from app.services.theme_service import get_stable_card_color
-from app.ui.widgets.action_icons import create_action_icon
+from app.ui.widgets.action_icons import (
+    create_action_icon,
+    set_automation_status_icon,
+)
 
 
 class AutomationCard(QFrame):
@@ -50,13 +53,14 @@ class AutomationCard(QFrame):
         name.setObjectName("cardTitle")
         name.setWordWrap(True)
 
-        status = QLabel("Enabled" if self.automation.enabled else "Disabled")
+        status = QLabel()
         status.setObjectName("automationStatus")
         status.setProperty(
             "automationState",
             "enabled" if self.automation.enabled else "disabled",
         )
         status.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_automation_status_icon(status, self.automation.enabled)
 
         header.addWidget(name, 1)
         header.addWidget(status, 0, Qt.AlignmentFlag.AlignTop)

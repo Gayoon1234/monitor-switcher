@@ -10,11 +10,19 @@ _ICON_NAMES = {
     "edit": "fa5s.pencil-alt",
     "delete": "fa5s.trash",
     "link": "fa5s.link",
+    "toggle_on": "fa5s.toggle-on",
+    "toggle_off": "fa5s.toggle-off",
 }
 
 
 def create_action_icon(
-    name: Literal["edit", "delete", "link"],
+    name: Literal[
+        "edit",
+        "delete",
+        "link",
+        "toggle_on",
+        "toggle_off",
+    ],
     color: QColor,
 ) -> QIcon:
     icon = qta.icon(_ICON_NAMES[name], color=color)
@@ -31,4 +39,19 @@ def set_connected_status_icon(label: QLabel) -> None:
             "link",
             label.palette().color(label.foregroundRole()),
         ).pixmap(QSize(16, 16))
+    )
+
+
+def set_automation_status_icon(label: QLabel, enabled: bool) -> None:
+    status_text = "Enabled" if enabled else "Disabled"
+    icon_name = "toggle_on" if enabled else "toggle_off"
+    label.setText("")
+    label.setAccessibleName(status_text)
+    label.setToolTip(status_text)
+    label.ensurePolished()
+    label.setPixmap(
+        create_action_icon(
+            icon_name,
+            label.palette().color(label.foregroundRole()),
+        ).pixmap(QSize(26, 16))
     )
