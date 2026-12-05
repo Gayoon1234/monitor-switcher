@@ -136,11 +136,13 @@ def test_stylesheet_leaves_combobox_arrow_to_the_native_style():
 def test_stable_card_colors_are_deterministic():
     assert get_stable_card_color("device-1") == get_stable_card_color("device-1")
     assert get_stable_card_color("device-1") in {
+        "lavender",
         "tangerine",
         "pink",
         "leaf",
         "turquoise",
     }
+    assert get_stable_card_color("automation-001") == "pink"
 
 
 def test_harlequin_stylesheet_contains_card_palette():
@@ -149,12 +151,16 @@ def test_harlequin_stylesheet_contains_card_palette():
     stylesheet = service.get_stylesheet()
 
     assert service.card_palettes["harlequin"] == [
-        "#FFAD75",
+        "#D9B8FF",
+        "#FFD09C",
         "#FF91B5",
         "#9DDB69",
         "#63D3C1",
     ]
-    assert "background-color: #FFAD75" in stylesheet
+    assert "#83C9FF" not in service.card_palettes["harlequin"]
+    assert service.get_color("surface_alt") not in service.card_palettes["harlequin"]
+    assert "background-color: #D9B8FF" in stylesheet
+    assert "background-color: #FFD09C" in stylesheet
     assert "background-color: #FF91B5" in stylesheet
     assert "background-color: #9DDB69" in stylesheet
     assert "background-color: #63D3C1" in stylesheet
