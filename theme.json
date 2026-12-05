@@ -26,31 +26,6 @@
       "danger_hover_background": "#912018",
       "danger_text": "#ffffff"
     },
-    "light": {
-      "background": "#f4f5f7",
-      "surface": "#ffffff",
-      "surface_alt": "#f3f4f6",
-      "text": "#202124",
-      "muted_text": "#5f6368",
-      "primary": "#2563eb",
-      "primary_text": "#ffffff",
-      "border": "#d1d5db",
-      "configured_background": "#e8f5e9",
-      "configured_border": "#81c784",
-      "unconfigured_background": "#fff8e1",
-      "unconfigured_border": "#ffca28",
-      "device_connected_background": "#e8f5e9",
-      "device_connected_border": "#81c784",
-      "device_disconnected_background": "#fff8e1",
-      "device_disconnected_border": "#ffca28",
-      "activity_success_background": "#e8f5e9",
-      "activity_success_border": "#81c784",
-      "activity_failed_background": "#fff8e1",
-      "activity_failed_border": "#ffca28",
-      "danger_background": "#b42318",
-      "danger_hover_background": "#912018",
-      "danger_text": "#ffffff"
-    },
     "hacker": {
       "background": "#000000",
       "surface": "#080d08",
@@ -85,22 +60,18 @@
       "primary": "#168A91",
       "primary_text": "#FFFFFF",
       "border": "#526477",
-
       "configured_background": "#B8E986",
       "configured_border": "#39833B",
       "unconfigured_background": "#FF9EC4",
       "unconfigured_border": "#B83262",
-
       "device_connected_background": "#B8E986",
       "device_connected_border": "#39833B",
       "device_disconnected_background": "#FF9EC4",
       "device_disconnected_border": "#B83262",
-
       "activity_success_background": "#A8E6CF",
       "activity_success_border": "#32856B",
       "activity_failed_background": "#FFB3AB",
       "activity_failed_border": "#B83245",
-
       "danger_background": "#B42318",
       "danger_hover_background": "#912018",
       "danger_text": "#FFFFFF"

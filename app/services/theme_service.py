@@ -30,81 +30,6 @@ class ThemeService:
             "danger_hover_background": "#912018",
             "danger_text": "#ffffff",
         },
-        "light": {
-            "background": "#f4f5f7",
-            "surface": "#ffffff",
-            "surface_alt": "#f3f4f6",
-            "text": "#202124",
-            "muted_text": "#5f6368",
-            "primary": "#2563eb",
-            "primary_text": "#ffffff",
-            "border": "#d1d5db",
-            "configured_background": "#e8f5e9",
-            "configured_border": "#81c784",
-            "unconfigured_background": "#fff8e1",
-            "unconfigured_border": "#ffca28",
-            "device_connected_background": "#e8f5e9",
-            "device_connected_border": "#81c784",
-            "device_disconnected_background": "#fff8e1",
-            "device_disconnected_border": "#ffca28",
-            "activity_success_background": "#e8f5e9",
-            "activity_success_border": "#81c784",
-            "activity_failed_background": "#fff8e1",
-            "activity_failed_border": "#ffca28",
-            "danger_background": "#b42318",
-            "danger_hover_background": "#912018",
-            "danger_text": "#ffffff",
-        },
-        "hacker": {
-            "background": "#000000",
-            "surface": "#080d08",
-            "surface_alt": "#142014",
-            "text": "#39ff14",
-            "muted_text": "#20b510",
-            "primary": "#00ff41",
-            "primary_text": "#000000",
-            "border": "#145214",
-            "configured_background": "#08210a",
-            "configured_border": "#00cc33",
-            "unconfigured_background": "#101c08",
-            "unconfigured_border": "#67ff00",
-            "device_connected_background": "#08210a",
-            "device_connected_border": "#00cc33",
-            "device_disconnected_background": "#101c08",
-            "device_disconnected_border": "#67ff00",
-            "activity_success_background": "#08210a",
-            "activity_success_border": "#00cc33",
-            "activity_failed_background": "#101c08",
-            "activity_failed_border": "#67ff00",
-            "danger_background": "#b42318",
-            "danger_hover_background": "#912018",
-            "danger_text": "#ffffff",
-        },
-        "harlequin": {
-            "background": "#fff2b2",
-            "surface": "#bde0fe",
-            "surface_alt": "#ffd6a5",
-            "text": "#24123a",
-            "muted_text": "#493a59",
-            "primary": "#7209b7",
-            "primary_text": "#ffffff",
-            "border": "#1d3557",
-            "configured_background": "#b7ef8a",
-            "configured_border": "#287a2a",
-            "unconfigured_background": "#ffadad",
-            "unconfigured_border": "#a61b45",
-            "device_connected_background": "#b7ef8a",
-            "device_connected_border": "#287a2a",
-            "device_disconnected_background": "#ffadad",
-            "device_disconnected_border": "#a61b45",
-            "activity_success_background": "#b7ef8a",
-            "activity_success_border": "#287a2a",
-            "activity_failed_background": "#ffadad",
-            "activity_failed_border": "#a61b45",
-            "danger_background": "#b42318",
-            "danger_hover_background": "#912018",
-            "danger_text": "#ffffff",
-        },
     }
     DEFAULT_COLORS = DEFAULT_THEMES["dark"]
     COLOR_PATTERN = re.compile(r"#[0-9a-fA-F]{6}")
@@ -116,7 +41,6 @@ class ThemeService:
             for name, colors in self.DEFAULT_THEMES.items()
         }
         self.active_theme = "dark"
-
         if self.path.exists():
             self._load_theme_file()
 
@@ -375,11 +299,12 @@ class ThemeService:
             if not isinstance(active_theme, str) or active_theme not in self.themes:
                 raise ValueError(f"Unknown active theme: {active_theme}")
             self.active_theme = active_theme
-        else:
-            self.themes["dark"] = self._merge_colors(
-                self.themes["dark"],
-                data.get("colors", {}),
-            )
+            return
+
+        self.themes["dark"] = self._merge_colors(
+            self.DEFAULT_COLORS,
+            data.get("colors", {}),
+        )
 
     def _load_themes(self, themes: object) -> None:
         if not isinstance(themes, dict) or not themes:
@@ -392,7 +317,11 @@ class ThemeService:
             defaults = self.themes.get(name, self.DEFAULT_COLORS)
             self.themes[name] = self._merge_colors(defaults, palette)
 
-    def _merge_colors(self, defaults: dict[str, str], overrides: object) -> dict[str, str]:
+    def _merge_colors(
+        self,
+        defaults: dict[str, str],
+        overrides: object,
+    ) -> dict[str, str]:
         if not isinstance(overrides, dict):
             raise ValueError("Theme colors must be a JSON object.")
 

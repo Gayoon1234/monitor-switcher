@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from PySide6.QtWidgets import QFrame, QLabel
@@ -9,24 +11,35 @@ from app.ui.main_window import MainWindow
 from app.ui.pages.settings import SettingsPage
 
 
+def create_theme_service(tmp_path, include_custom_theme=False):
+    source = Path(__file__).parents[2] / "theme.json"
+    theme_data = json.loads(source.read_text(encoding="utf-8"))
+    if include_custom_theme:
+        theme_data["themes"]["custom"] = theme_data["themes"]["dark"].copy()
+
+    path = tmp_path / "theme.json"
+    path.write_text(json.dumps(theme_data), encoding="utf-8")
+    return ThemeService(str(path))
+
+
 def test_theme_selection_emits_selected_theme(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path, include_custom_theme=True)
     page = SettingsPage(service)
     selected_themes = []
     page.theme_changed.connect(selected_themes.append)
 
     page.theme_selector.setCurrentIndex(
-        page.theme_selector.findData("harlequin")
+        page.theme_selector.findData("custom")
     )
 
-    assert selected_themes == ["harlequin"]
+    assert selected_themes == ["custom"]
 
 
 def test_color_theme_section_uses_activity_history_heading_style(
     tmp_path,
     qapp,
 ):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
     labels = {
         label.text(): label
@@ -38,7 +51,7 @@ def test_color_theme_section_uses_activity_history_heading_style(
 
 
 def test_settings_sections_use_theme_cards(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
 
     sections = page.findChildren(QFrame, "settingsSectionCard")
@@ -48,7 +61,7 @@ def test_settings_sections_use_theme_cards(tmp_path, qapp):
 
 
 def test_activity_period_selection_emits_retention_days(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
     selected_periods = []
     page.activity_days_changed.connect(selected_periods.append)
@@ -80,7 +93,7 @@ def test_selected_activity_period_is_saved(tmp_path):
 
 
 def test_activity_logging_button_toggles_pause_state(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
     paused_states = []
     page.activity_logging_paused_changed.connect(paused_states.append)
@@ -102,16 +115,19 @@ def test_activity_logging_button_toggles_pause_state(tmp_path, qapp):
 
 
 def test_delete_activity_button_uses_danger_style(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
     stylesheet = service.get_stylesheet()
 
     assert page.clear_activity_button.objectName() == "dangerButton"
-    assert "background-color: #b42318" in stylesheet
+    assert (
+        f"background-color: {service.get_color('danger_background')}"
+        in stylesheet
+    )
 
 
 def test_activity_controls_expand_across_two_rows(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
     labels = [
         label.text()
@@ -126,7 +142,7 @@ def test_activity_controls_expand_across_two_rows(tmp_path, qapp):
 
 
 def test_settings_page_has_consistent_margins_and_spacing(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
 
     assert page.layout().spacing() == 16
@@ -157,7 +173,7 @@ def test_activity_logging_pause_is_persisted(tmp_path):
 
 
 def test_usb_monitor_settings_emit_changes(tmp_path, qapp):
-    service = ThemeService(str(tmp_path / "theme.json"))
+    service = create_theme_service(tmp_path)
     page = SettingsPage(service)
     enabled_states = []
     intervals = []

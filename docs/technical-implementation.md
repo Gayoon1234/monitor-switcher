@@ -508,19 +508,21 @@ updates through an `EventHook`.
 
 ### 6.5 ThemeService
 
-`ThemeService` in `app/services/theme_service.py` loads and validates application palettes from `theme.json` and builds a stylesheet for the PySide6 UI. It supports predefined themes such as:
+`ThemeService` in `app/services/theme_service.py` loads and validates application palettes from `theme.json` and builds a stylesheet for the PySide6 UI. The JSON file defines the available palettes:
 
 - dark
-- light
 - hacker
 - harlequin
+
+The service contains only the dark fallback palette, used when `theme.json`
+is missing or a palette omits a color. Additional palettes can be added under
+`themes` in the JSON file.
 
 Each palette can customize the danger-button colors (`danger_background`,
 `danger_hover_background`, and `danger_text`), USB connection badge colors
 (`device_connected_*` and `device_disconnected_*`), and activity result colors
 (`activity_success_*` and `activity_failed_*`). The existing
-`configured_*` and `unconfigured_*` colors continue to control USB device
-cards. Older theme files inherit defaults for any newly added colors.
+`configured_*` and `unconfigured_*` colors control USB device cards.
 
 The selected theme is saved between sessions.
 
