@@ -29,7 +29,10 @@ logger = logging.getLogger(__name__)
 # Qt application
 # -------------------------
 app = QApplication(sys.argv)
+repository = ConfigRepository()
+settings = repository.get_config(ConfigKey.SETTINGS)
 theme_service = ThemeService()
+theme_service.set_active_theme(settings.active_theme)
 app.setStyleSheet(theme_service.get_stylesheet())
 
 
@@ -43,8 +46,6 @@ usb_monitor = WindowsUsbDeviceMonitor()
 # -------------------------
 # Services
 # -------------------------
-repository = ConfigRepository()
-
 display_service = DisplayService(
     display_controller=display_controller,
     display_discovery=display_controller,
@@ -83,7 +84,6 @@ usb_monitor_adapter = QtUsbMonitorAdapter(
     parent=app,
 )
 
-settings = repository.get_config(ConfigKey.SETTINGS)
 if settings.usb_monitor_enabled:
     usb_monitor_adapter.start(settings.usb_monitor_interval_ms)
 

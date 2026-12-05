@@ -19,8 +19,8 @@ Ideas ready to be considered for upcoming releases.
 
 - A setting to rediscover displays.
 - Better perf tests
-- Expand unit test coverage
 - E2E tests
+- On the my devices tab usb devices do not update.
 
 ## Completed
 
@@ -30,3 +30,4 @@ Future ideas that have been implemented and released.
 - Setting to control whether activity logs are recorded, the period of time to show activity logs and the option to delete all activity logs.
 - Setting to turn off usb monitoring/change the usb polling rate
 - Reduce logs overall
+- Expand unit test coverage

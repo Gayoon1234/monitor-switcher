@@ -30,7 +30,7 @@ class MainWindow(QMainWindow):
         super().__init__()
 
         self.setWindowTitle("Monitor Switcher")
-        self.resize(1000, 700)
+        self.resize(1000, 760)
 
         self.display_service = display_service
         self.usb_service = usb_service
@@ -51,12 +51,13 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout(container)
 
         self.sidebar = QListWidget()
+        self.sidebar.setObjectName("navigationSidebar")
         self.sidebar.setFixedWidth(190)
         self.sidebar.setHorizontalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
         self.sidebar.setWordWrap(False)
-        self.sidebar.setSpacing(4)
+        self.sidebar.setSpacing(12)
 
         self.sidebar.addItems([
             "My Devices",
@@ -160,6 +161,9 @@ class MainWindow(QMainWindow):
 
     def _set_active_theme(self, theme_name):
         self.theme_service.set_active_theme(theme_name)
+        settings = self.repository.get_config(ConfigKey.SETTINGS)
+        settings.active_theme = theme_name
+        self.repository.update_config(ConfigKey.SETTINGS, settings)
         application = QApplication.instance()
         if application is not None:
             application.setStyleSheet(

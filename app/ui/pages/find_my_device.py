@@ -1,6 +1,7 @@
 import uuid
 
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import QSize, QTimer, Qt
+from PySide6.QtGui import QPalette
 
 from PySide6.QtWidgets import (
     QFrame,
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.models.usb_device import ConfiguredUsbDevice
+from app.ui.widgets.action_icons import create_action_icon
 from app.ui.widgets.usb_device_card import UsbDeviceCard
 
 
@@ -85,7 +87,7 @@ class FindMyDevicePage(QWidget):
         self._stop_detection()
         self._clear_content()
 
-        section_title = QLabel("Connected devices")
+        section_title = QLabel("Configurable Devices")
         section_title.setObjectName("sectionTitle")
         self.content_layout.addWidget(section_title)
 
@@ -109,31 +111,37 @@ class FindMyDevicePage(QWidget):
             for device in configured_devices
         }
 
+        unconfigured_devices = [
+            device
+            for device in devices
+            if device.windows_device_id
+            not in configured_devices_by_windows_id
+        ]
+
         columns = 2
 
-        if not devices:
+        if not unconfigured_devices:
+            empty_message = (
+                "No USB devices found."
+                if not devices
+                else "No unconfigured USB devices found."
+            )
             device_layout.addWidget(
-                QLabel("No USB devices found."),
+                QLabel(empty_message),
                 0,
                 0,
             )
 
         else:
-            for index, device in enumerate(devices):
+            for index, device in enumerate(unconfigured_devices):
 
                 row = index // columns
                 column = index % columns
                 device_layout.setRowStretch(row, 1)
 
-                configured_device = (
-                    configured_devices_by_windows_id.get(
-                        device.windows_device_id
-                    )
-                )
-
                 card = UsbDeviceCard(
                     device,
-                    configured_device=configured_device,
+                    configured_device=None,
                     connected=True,
                 )
 
@@ -142,18 +150,9 @@ class FindMyDevicePage(QWidget):
                     QSizePolicy.Policy.Expanding,
                 )
 
-                if configured_device is None:
-                    card.add_device_requested.connect(
-                        self._add_device
-                    )
-                else:
-                    card.edit_device_requested.connect(
-                        self._edit_device
-                    )
-
-                    card.delete_device_requested.connect(
-                        self._delete_device
-                    )
+                card.add_device_requested.connect(
+                    self._add_device
+                )
 
                 device_layout.addWidget(
                     card,
@@ -171,8 +170,20 @@ class FindMyDevicePage(QWidget):
 
         self.content_layout.addWidget(scroll_area, 1)
 
-        refresh_button = QPushButton("Refresh")
+        refresh_button = QPushButton()
         refresh_button.setObjectName("refreshButton")
+        refresh_button.setToolTip("Refresh devices")
+        refresh_button.setAccessibleName("Refresh devices")
+        refresh_button.setIconSize(QSize(18, 18))
+        refresh_button.ensurePolished()
+        refresh_button.setIcon(
+            create_action_icon(
+                "refresh",
+                refresh_button.palette().color(
+                    QPalette.ColorRole.ButtonText
+                ),
+            )
+        )
 
         refresh_button.clicked.connect(
             self._show_all_devices

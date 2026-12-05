@@ -55,11 +55,50 @@ def test_usb_device_cards_show_connection_and_configuration_state(qapp):
     unconfigured_card = UsbDeviceCard(connected_device)
 
     assert configured_card.property("deviceState") == "configured"
-    assert configured_card.findChild(
+    connected_status = configured_card.findChild(
         type(configured_card.nickname_label),
         "deviceStatus",
-    ).text() == "Connected"
+    )
+    assert connected_status.text() == ""
+    assert connected_status.pixmap().isNull() is False
+    assert connected_status.accessibleName() == "Connected"
+    assert connected_status.toolTip() == "Connected"
+    disconnected_card = UsbDeviceCard(
+        connected_device,
+        configured_device=configured_device,
+        connected=False,
+    )
+    disconnected_status = disconnected_card.findChild(
+        type(configured_card.nickname_label),
+        "deviceStatus",
+    )
+    assert disconnected_status.text() == "Disconnected"
+    assert disconnected_status.pixmap().isNull()
+    edit_button = configured_card.findChild(QPushButton, "editButton")
+    delete_button = configured_card.findChild(QPushButton, "dangerButton")
+    assert edit_button is not None
+    assert edit_button.icon().isNull() is False
+    assert edit_button.iconSize().width() > 0
+    assert edit_button.accessibleName() == "Edit device"
+    assert delete_button is not None
+    assert delete_button.icon().isNull() is False
+    assert delete_button.iconSize().width() > 0
+    assert delete_button.accessibleName() == "Delete device"
+    configured_card.resize(240, 180)
+    configured_card.show()
+    qapp.processEvents()
+    assert edit_button.width() > 40
+    assert delete_button.width() > 40
+    assert configured_card.width() == 240
+    configured_card.close()
     assert unconfigured_card.property("deviceState") == "unconfigured"
+    assert configured_card.property("cardColor") in {
+        "sky",
+        "tangerine",
+        "pink",
+        "leaf",
+        "turquoise",
+    }
 
 
 def test_my_devices_keeps_usb_cards_in_scrollable_content(qapp):
@@ -138,6 +177,10 @@ def test_find_device_keeps_usb_cards_in_scrollable_content(qapp):
     device_layout = container.layout()
     refresh_button = page.findChild(QPushButton, "refreshButton")
 
+    assert refresh_button is not None
+    assert refresh_button.text() == ""
+    assert refresh_button.icon().isNull() is False
+    assert refresh_button.accessibleName() == "Refresh devices"
     assert scroll_area.widgetResizable() is True
     assert device_layout.columnStretch(0) == 1
     assert device_layout.columnStretch(1) == 1
@@ -157,6 +200,47 @@ def test_find_device_keeps_usb_cards_in_scrollable_content(qapp):
     ).widget() is refresh_button
 
 
+def test_find_device_hides_configured_usb_devices(qapp):
+    configured_device = UsbDevice("USB\\CONFIGURED", "Configured Device")
+    unconfigured_device = UsbDevice("USB\\NEW", "New Device")
+    configured = ConfiguredUsbDevice(
+        "device-1",
+        configured_device.windows_device_id,
+        "Configured Device",
+    )
+    page = FindMyDevicePage(
+        UsbServiceStub(
+            [configured_device, unconfigured_device],
+            [configured],
+        )
+    )
+    device_layout = page.findChild(QScrollArea).widget().layout()
+
+    cards = [
+        device_layout.itemAt(index).widget()
+        for index in range(device_layout.count())
+        if isinstance(device_layout.itemAt(index).widget(), UsbDeviceCard)
+    ]
+
+    assert len(cards) == 1
+    assert cards[0].device is unconfigured_device
+
+
+def test_find_device_shows_empty_message_when_all_devices_are_configured(qapp):
+    device = UsbDevice("USB\\CONFIGURED", "Configured Device")
+    configured = ConfiguredUsbDevice(
+        "device-1",
+        device.windows_device_id,
+        "Configured Device",
+    )
+    page = FindMyDevicePage(UsbServiceStub([device], [configured]))
+    device_layout = page.findChild(QScrollArea).widget().layout()
+
+    assert device_layout.itemAt(0).widget().text() == (
+        "No unconfigured USB devices found."
+    )
+
+
 def test_display_card_disables_input_selector_when_no_inputs(qapp):
     display = Display(
         id="display-1",
@@ -168,4 +252,8 @@ def test_display_card_disables_input_selector_when_no_inputs(qapp):
     card = DisplayCard(display, DisplayServiceStub())
 
     assert card.objectName() == "displayCard"
+    assert card.status.text() == ""
+    assert card.status.pixmap().isNull() is False
+    assert card.status.accessibleName() == "Connected"
+    assert card.status.toolTip() == "Connected"
     assert not card.input_selector.isEnabled()

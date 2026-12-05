@@ -282,6 +282,8 @@ def _validate_settings(settings: AppSettings) -> None:
         raise TypeError("activity_days must be an integer or None.")
     if not isinstance(settings.store_activity_logs, bool):
         raise TypeError("store_activity_logs must be a boolean.")
+    if not isinstance(settings.active_theme, str):
+        raise TypeError("active_theme must be a string.")
     if not isinstance(settings.usb_monitor_enabled, bool):
         raise TypeError("usb_monitor_enabled must be a boolean.")
     if (

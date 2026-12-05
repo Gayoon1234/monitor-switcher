@@ -1,4 +1,5 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -9,6 +10,11 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from app.services.theme_service import get_stable_card_color
+from app.ui.widgets.action_icons import (
+    create_action_icon,
+    set_activity_result_icon,
+)
 
 
 class ActivityItem(QFrame):
@@ -18,6 +24,12 @@ class ActivityItem(QFrame):
         self.setProperty(
             "eventState",
             "success" if event.success else "failed",
+        )
+        self.setProperty(
+            "cardColor",
+            get_stable_card_color(
+                f"{event.timestamp.isoformat()}:{event.message}"
+            ),
         )
 
         layout = QHBoxLayout(self)
@@ -42,13 +54,14 @@ class ActivityItem(QFrame):
             event.event_type.replace("_", " ").title()
         )
         event_type_label.setObjectName("activityType")
-        result_label = QLabel("Succeeded" if event.success else "Failed")
+        result_label = QLabel()
         result_label.setObjectName("activityStatus")
         result_label.setProperty(
             "eventState",
             "success" if event.success else "failed",
         )
         result_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        set_activity_result_icon(result_label, event.success)
 
         detail_header.addWidget(event_type_label)
         detail_header.addStretch()
@@ -133,11 +146,39 @@ class ActivityPage(QWidget):
         self.layout.addWidget(scroll_area)
 
         pagination = QHBoxLayout()
-        self.previous_page_button = QPushButton("Previous")
+        self.previous_page_button = QPushButton()
+        self.previous_page_button.setObjectName("previousPageButton")
+        self.previous_page_button.setToolTip("Previous page")
+        self.previous_page_button.setAccessibleName("Previous page")
+        self.previous_page_button.setFixedSize(QSize(32, 32))
+        self.previous_page_button.setIconSize(QSize(18, 18))
+        self.previous_page_button.ensurePolished()
+        self.previous_page_button.setIcon(
+            create_action_icon(
+                "arrow_left",
+                self.previous_page_button.palette().color(
+                    QPalette.ColorRole.ButtonText
+                ),
+            )
+        )
         self.previous_page_button.clicked.connect(self._show_previous_page)
         self.page_label = QLabel("No pages")
         self.page_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.next_page_button = QPushButton("Next")
+        self.next_page_button = QPushButton()
+        self.next_page_button.setObjectName("nextPageButton")
+        self.next_page_button.setToolTip("Next page")
+        self.next_page_button.setAccessibleName("Next page")
+        self.next_page_button.setFixedSize(QSize(32, 32))
+        self.next_page_button.setIconSize(QSize(18, 18))
+        self.next_page_button.ensurePolished()
+        self.next_page_button.setIcon(
+            create_action_icon(
+                "arrow_right",
+                self.next_page_button.palette().color(
+                    QPalette.ColorRole.ButtonText
+                ),
+            )
+        )
         self.next_page_button.clicked.connect(self._show_next_page)
         pagination.addStretch()
         pagination.addWidget(self.previous_page_button)
