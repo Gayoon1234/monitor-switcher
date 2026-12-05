@@ -19,8 +19,7 @@ def write_theme_file(path, data):
 
 def test_loads_theme_colors_from_json(tmp_path):
     data = read_default_theme()
-    data["active_theme"] = "harlequin"
-    data["themes"]["dark"]["primary"] = "#123456"
+    data["themes"]["dark"]["actions"]["primary"] = "#123456"
     path = tmp_path / "theme.json"
     write_theme_file(path, data)
 
@@ -48,7 +47,7 @@ def test_uses_dark_defaults_when_theme_file_does_not_exist(tmp_path):
         [],
         {"themes": []},
         {"themes": {"dark": []}},
-        {"themes": {"dark": {"primary": "blue"}}},
+        {"themes": {"dark": {"actions": {"primary": "blue"}}}},
         {
             "themes": {
                 "dark": {
@@ -64,6 +63,14 @@ def test_rejects_invalid_theme_data(tmp_path, theme_data):
     write_theme_file(path, theme_data)
 
     with pytest.raises(ValueError):
+        ThemeService(str(path))
+
+
+def test_rejects_unknown_theme_file_fields(tmp_path):
+    path = tmp_path / "theme.json"
+    write_theme_file(path, {"themes": read_default_theme()["themes"], "extra": True})
+
+    with pytest.raises(ValueError, match="Unknown theme file field"):
         ThemeService(str(path))
 
 
@@ -98,16 +105,13 @@ def test_rejects_unknown_theme_name():
         service.set_active_theme("unknown")
 
 
-def test_loads_complete_legacy_colors_palette(tmp_path):
-    data = {"colors": {"primary": "#123456"}}
+def test_rejects_flat_theme_files(tmp_path):
+    data = {"themes": {"dark": {"primary": "#123456"}}}
     path = tmp_path / "theme.json"
     write_theme_file(path, data)
 
-    service = ThemeService(str(path))
-
-    assert service.get_active_theme() == "dark"
-    assert service.get_color("primary") == "#123456"
-    assert service.get_color("background") == "#1e1e1e"
+    with pytest.raises(ValueError, match="Unknown theme group"):
+        ThemeService(str(path))
 
 
 def test_stylesheet_does_not_add_borders_to_every_frame():
@@ -145,20 +149,35 @@ def test_harlequin_stylesheet_contains_card_palette():
     assert "background-color: #63D3C1" in stylesheet
 
 
+@pytest.mark.parametrize("theme_name", ["dark", "hacker"])
+def test_dark_themes_do_not_use_the_harlequin_card_palette(theme_name):
+    service = ThemeService(str(THEME_FILE))
+    service.set_active_theme(theme_name)
+
+    stylesheet = service.get_stylesheet()
+
+    assert service.card_palettes[theme_name] == []
+    assert "[cardColor=" not in stylesheet
+    assert "#83C9FF" not in stylesheet
+
+
 def test_stylesheet_uses_configurable_status_and_danger_colors(tmp_path):
     data = read_default_theme()
-    data["active_theme"] = "dark"
-    data["themes"]["dark"].update(
-        {
-            "device_connected_background": "#123456",
-            "device_disconnected_border": "#234567",
-            "activity_success_border": "#345678",
-            "activity_failed_background": "#456789",
-            "danger_background": "#56789a",
-            "danger_hover_background": "#6789ab",
-            "danger_text": "#789abc",
-        }
-    )
+    data["themes"]["dark"]["status"]["positive"]["background"] = "#123456"
+    data["themes"]["dark"]["status"]["negative"]["border"] = "#234567"
+    data["themes"]["dark"]["status"]["activity_success"] = {
+        "background": "#123456",
+        "border": "#345678",
+    }
+    data["themes"]["dark"]["status"]["activity_failed"] = {
+        "background": "#456789",
+        "border": "#234567",
+    }
+    data["themes"]["dark"]["actions"]["danger"] = {
+        "background": "#56789a",
+        "hover": "#6789ab",
+        "text": "#789abc",
+    }
     path = tmp_path / "theme.json"
     write_theme_file(path, data)
     stylesheet = ThemeService(str(path)).get_stylesheet()
