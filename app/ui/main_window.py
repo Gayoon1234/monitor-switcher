@@ -57,7 +57,7 @@ class MainWindow(QMainWindow):
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff
         )
         self.sidebar.setWordWrap(False)
-        self.sidebar.setSpacing(4)
+        self.sidebar.setSpacing(12)
 
         self.sidebar.addItems([
             "My Devices",
