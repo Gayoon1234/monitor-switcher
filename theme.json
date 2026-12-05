@@ -51,28 +51,32 @@
       "danger_text": "#ffffff"
     },
     "harlequin": {
-      "background": "#FFF2B2",
-      "surface": "#A8D8FF",
-      "surface_alt": "#FFBE98",
+      "background": "#FFECA6",
+      "surface": "#83C9FF",
+      "surface_alt": "#FFAD75",
       "text": "#263746",
       "muted_text": "#526477",
-      "primary": "#168A91",
+      "primary": "#079C91",
       "primary_text": "#FFFFFF",
-      "border": "#526477",
-      "configured_background": "#B8E986",
-      "configured_border": "#39833B",
-      "unconfigured_background": "#FF9EC4",
-      "unconfigured_border": "#B83262",
-      "device_connected_background": "#B8E986",
-      "device_connected_border": "#39833B",
-      "device_disconnected_background": "#FF9EC4",
-      "device_disconnected_border": "#B83262",
-      "activity_success_background": "#A8E6CF",
-      "activity_success_border": "#32856B",
-      "activity_failed_background": "#FFB3AB",
-      "activity_failed_border": "#B83245",
-      "danger_background": "#B42318",
-      "danger_hover_background": "#912018",
+      "border": "#202020",
+
+      "configured_background": "#9DDB69",
+      "configured_border": "#202020",
+      "unconfigured_background": "#FF91B5",
+      "unconfigured_border": "#202020",
+
+      "device_connected_background": "#9DDB69",
+      "device_connected_border": "#202020",
+      "device_disconnected_background": "#FF91B5",
+      "device_disconnected_border": "#202020",
+
+      "activity_success_background": "#63D3C1",
+      "activity_success_border": "#202020",
+      "activity_failed_background": "#FFAD75",
+      "activity_failed_border": "#202020",
+
+      "danger_background": "#C83232",
+      "danger_hover_background": "#A52222",
       "danger_text": "#FFFFFF"
     }
   }
