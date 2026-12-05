@@ -51,6 +51,7 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout(container)
 
         self.sidebar = QListWidget()
+        self.sidebar.setObjectName("navigationSidebar")
         self.sidebar.setFixedWidth(190)
         self.sidebar.setHorizontalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff

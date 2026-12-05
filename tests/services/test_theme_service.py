@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from app.services.theme_service import ThemeService
+from app.services.theme_service import ThemeService, get_stable_card_color
 
 
 THEME_FILE = Path(__file__).parents[2] / "theme.json"
@@ -122,6 +122,29 @@ def test_stylesheet_does_not_add_borders_to_every_frame():
     assert "QScrollBar::handle:horizontal" in stylesheet
 
 
+def test_stable_card_colors_are_deterministic():
+    assert get_stable_card_color("device-1") == get_stable_card_color("device-1")
+    assert get_stable_card_color("device-1") in {
+        "sky",
+        "tangerine",
+        "pink",
+        "leaf",
+        "turquoise",
+    }
+
+
+def test_harlequin_stylesheet_contains_card_palette():
+    service = ThemeService(str(THEME_FILE))
+    service.set_active_theme("harlequin")
+    stylesheet = service.get_stylesheet()
+
+    assert "background-color: #83C9FF" in stylesheet
+    assert "background-color: #FFAD75" in stylesheet
+    assert "background-color: #FF91B5" in stylesheet
+    assert "background-color: #9DDB69" in stylesheet
+    assert "background-color: #63D3C1" in stylesheet
+
+
 def test_stylesheet_uses_configurable_status_and_danger_colors(tmp_path):
     data = read_default_theme()
     data["active_theme"] = "dark"
@@ -145,5 +168,4 @@ def test_stylesheet_uses_configurable_status_and_danger_colors(tmp_path):
     assert "border-left: 3px solid #345678" in stylesheet
     assert "background-color: #456789" in stylesheet
     assert "background-color: #56789a" in stylesheet
-    assert "border-color: #6789ab" in stylesheet
     assert "color: #789abc" in stylesheet

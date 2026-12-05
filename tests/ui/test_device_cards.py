@@ -60,6 +60,13 @@ def test_usb_device_cards_show_connection_and_configuration_state(qapp):
         "deviceStatus",
     ).text() == "Connected"
     assert unconfigured_card.property("deviceState") == "unconfigured"
+    assert configured_card.property("cardColor") in {
+        "sky",
+        "tangerine",
+        "pink",
+        "leaf",
+        "turquoise",
+    }
 
 
 def test_my_devices_keeps_usb_cards_in_scrollable_content(qapp):

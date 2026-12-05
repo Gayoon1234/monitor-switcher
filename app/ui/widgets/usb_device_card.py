@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QVBoxLayout,
 )
+from app.services.theme_service import get_stable_card_color
 
 
 class UsbDeviceCard(QFrame):
@@ -28,6 +29,12 @@ class UsbDeviceCard(QFrame):
 
         self.device = device
         self.configured_device = configured_device
+        card_key = (
+            configured_device.windows_device_id
+            if configured_device is not None
+            else device.windows_device_id
+        )
+        self.setProperty("cardColor", get_stable_card_color(card_key))
         self.setProperty(
             "deviceState",
             "configured" if configured_device is not None else "unconfigured",

@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QVBoxLayout,
 )
+from app.services.theme_service import get_stable_card_color
 
 
 class DisplayCard(QFrame):
@@ -15,6 +16,10 @@ class DisplayCard(QFrame):
 
         self.display = display
         self.display_service = display_service
+        self.setProperty(
+            "cardColor",
+            get_stable_card_color(display.id),
+        )
 
         self._setup_ui()
 

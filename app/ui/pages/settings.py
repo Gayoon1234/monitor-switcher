@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from app.services.theme_service import get_stable_card_color
 
 
 class SettingsPage(QWidget):
@@ -44,7 +45,6 @@ class SettingsPage(QWidget):
         layout.setSpacing(16)
         title = QLabel("Settings")
         title.setObjectName("pageTitle")
-        title.setStyleSheet("font-size: 24px; font-weight: bold;")
 
         self.theme_selector = QComboBox()
         for theme_name in self.theme_service.get_theme_names():
@@ -152,6 +152,7 @@ class SettingsPage(QWidget):
     def _create_section(self, title: str):
         section = QFrame()
         section.setObjectName("settingsSectionCard")
+        section.setProperty("cardColor", get_stable_card_color(title))
 
         section_layout = QVBoxLayout(section)
         section_layout.setContentsMargins(18, 16, 18, 16)

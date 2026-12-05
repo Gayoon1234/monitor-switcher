@@ -23,7 +23,12 @@
       "activity_failed_border": "#8a7a3a",
       "danger_background": "#b42318",
       "danger_hover_background": "#912018",
-      "danger_text": "#ffffff"
+      "danger_text": "#ffffff",
+      "card_sky": "#83C9FF",
+      "card_tangerine": "#FFAD75",
+      "card_pink": "#FF91B5",
+      "card_leaf": "#9DDB69",
+      "card_turquoise": "#63D3C1"
     },
     "hacker": {
       "background": "#000000",
@@ -48,7 +53,12 @@
       "activity_failed_border": "#67ff00",
       "danger_background": "#b42318",
       "danger_hover_background": "#912018",
-      "danger_text": "#ffffff"
+      "danger_text": "#ffffff",
+      "card_sky": "#83C9FF",
+      "card_tangerine": "#FFAD75",
+      "card_pink": "#FF91B5",
+      "card_leaf": "#9DDB69",
+      "card_turquoise": "#63D3C1"
     },
     "harlequin": {
       "background": "#FFECA6",
@@ -77,7 +87,12 @@
 
       "danger_background": "#C83232",
       "danger_hover_background": "#A52222",
-      "danger_text": "#FFFFFF"
+      "danger_text": "#FFFFFF",
+      "card_sky": "#83C9FF",
+      "card_tangerine": "#FFAD75",
+      "card_pink": "#FF91B5",
+      "card_leaf": "#9DDB69",
+      "card_turquoise": "#63D3C1"
     }
   }
 }

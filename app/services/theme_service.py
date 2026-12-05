@@ -1,6 +1,22 @@
 import json
 import re
+import hashlib
 from pathlib import Path
+
+
+CARD_COLOR_NAMES = (
+    "sky",
+    "tangerine",
+    "pink",
+    "leaf",
+    "turquoise",
+)
+
+
+def get_stable_card_color(value: object) -> str:
+    key = str(value or "")
+    digest = hashlib.sha256(key.encode("utf-8")).digest()
+    return CARD_COLOR_NAMES[int.from_bytes(digest[:4], "big") % len(CARD_COLOR_NAMES)]
 
 
 class ThemeService:
@@ -29,6 +45,11 @@ class ThemeService:
             "danger_background": "#b42318",
             "danger_hover_background": "#912018",
             "danger_text": "#ffffff",
+            "card_sky": "#83C9FF",
+            "card_tangerine": "#FFAD75",
+            "card_pink": "#FF91B5",
+            "card_leaf": "#9DDB69",
+            "card_turquoise": "#63D3C1",
         },
     }
     DEFAULT_COLORS = DEFAULT_THEMES["dark"]
@@ -75,6 +96,11 @@ class ThemeService:
             }}
             QLabel {{
                 background-color: transparent;
+            }}
+            QMainWindow, QStackedWidget, QScrollArea,
+            QWidget#activityList, QWidget#myDevicesScrollArea,
+            QWidget#automationsScrollArea {{
+                background-color: {colors["background"]};
             }}
             QLabel#pageTitle {{
                 font-size: 26px;
@@ -162,13 +188,48 @@ class ThemeService:
                 border-radius: 8px;
                 padding: 28px;
             }}
-            QMainWindow, QStackedWidget, QScrollArea {{
-                background-color: {colors["background"]};
-            }}
             QFrame#displayCard, QFrame#activityItem,
             QFrame#automationCard, QFrame#settingsSectionCard,
             QWidget#actionEditorCard {{
                 background-color: {colors["surface"]};
+                border: 1px solid {colors["border"]};
+                border-radius: 10px;
+            }}
+            QFrame#displayCard[cardColor="sky"],
+            QFrame#settingsSectionCard[cardColor="sky"],
+            QFrame#activityItem[cardColor="sky"],
+            UsbDeviceCard[cardColor="sky"] {{
+                background-color: {colors["card_sky"]};
+            }}
+            QFrame#displayCard[cardColor="tangerine"],
+            QFrame#automationCard[cardColor="tangerine"],
+            QFrame#settingsSectionCard[cardColor="tangerine"],
+            QFrame#activityItem[cardColor="tangerine"],
+            UsbDeviceCard[cardColor="tangerine"] {{
+                background-color: {colors["card_tangerine"]};
+            }}
+            QFrame#automationCard[cardColor="pink"],
+            QFrame#settingsSectionCard[cardColor="pink"],
+            QFrame#activityItem[cardColor="pink"],
+            UsbDeviceCard[cardColor="pink"] {{
+                background-color: {colors["card_pink"]};
+            }}
+            QFrame#automationCard[cardColor="leaf"],
+            QFrame#settingsSectionCard[cardColor="leaf"],
+            QFrame#activityItem[cardColor="leaf"],
+            UsbDeviceCard[cardColor="leaf"] {{
+                background-color: {colors["card_leaf"]};
+            }}
+            QFrame#automationCard[cardColor="turquoise"],
+            QFrame#displayCard[cardColor="turquoise"],
+            QFrame#settingsSectionCard[cardColor="turquoise"],
+            QFrame#activityItem[cardColor="turquoise"],
+            UsbDeviceCard[cardColor="turquoise"] {{
+                background-color: {colors["card_turquoise"]};
+            }}
+            QFrame#displayCard, QFrame#usbDeviceCard,
+            QFrame#automationCard, QFrame#activityItem,
+            QFrame#settingsSectionCard, QWidget#actionEditorCard {{
                 border: 1px solid {colors["border"]};
                 border-radius: 10px;
             }}
@@ -186,17 +247,46 @@ class ThemeService:
                 border: 1px solid {colors["border"]};
                 outline: none;
             }}
+            QListWidget#navigationSidebar {{
+                background-color: {colors["surface"]};
+                border: 1px solid {colors["border"]};
+                border-radius: 8px;
+                padding: 6px 2px;
+            }}
+            QListWidget#qt_scrollarea_vcontainer {{
+                border: none;
+            }}
+            QListWidget::item {{
+                min-height: 24px;
+                padding: 9px 10px;
+                margin: 3px 5px;
+                border: 1px solid transparent;
+                border-radius: 6px;
+            }}
+            QListWidget::item:hover {{
+                background-color: {colors["surface_alt"]};
+                border-color: {colors["border"]};
+            }}
+            QListWidget::item:selected {{
+                background-color: {colors["primary"]};
+                color: {colors["primary_text"]};
+                border: 1px solid {colors["border"]};
+                border-radius: 6px;
+            }}
+            QListWidget::item:selected:focus {{
+                border: 2px solid {colors["text"]};
+            }}
             QScrollBar:vertical {{
                 background-color: {colors["surface"]};
                 width: 10px;
                 margin: 0;
-                border: none;
+                border: 1px solid {colors["border"]};
             }}
             QScrollBar::handle:vertical {{
                 background-color: {colors["surface_alt"]};
                 min-height: 24px;
                 border-radius: 4px;
-                border: none;
+                border: 1px solid {colors["border"]};
             }}
             QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
                 height: 0;
@@ -209,13 +299,13 @@ class ThemeService:
                 background-color: {colors["surface"]};
                 height: 10px;
                 margin: 0;
-                border: none;
+                border: 1px solid {colors["border"]};
             }}
             QScrollBar::handle:horizontal {{
                 background-color: {colors["surface_alt"]};
                 min-width: 24px;
                 border-radius: 4px;
-                border: none;
+                border: 1px solid {colors["border"]};
             }}
             QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {{
                 width: 0;
@@ -224,17 +314,7 @@ class ThemeService:
             QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {{
                 background: transparent;
             }}
-            QListWidget::item {{
-                min-height: 24px;
-                padding: 8px 10px;
-                margin: 2px 4px;
-            }}
-            QListWidget::item:selected {{
-                background-color: {colors["primary"]};
-                color: {colors["primary_text"]};
-                border-radius: 6px;
-            }}
-            QPushButton, QLineEdit, QComboBox {{
+            QPushButton, QLineEdit, QComboBox, QSpinBox {{
                 background-color: {colors["surface"]};
                 border: 1px solid {colors["border"]};
                 border-radius: 4px;
@@ -246,15 +326,26 @@ class ThemeService:
             QPushButton:pressed {{
                 background-color: {colors["surface_alt"]};
             }}
+            QPushButton:disabled, QLineEdit:disabled, QComboBox:disabled,
+            QSpinBox:disabled {{
+                color: {colors["muted_text"]};
+                background-color: {colors["surface_alt"]};
+                border-color: {colors["muted_text"]};
+            }}
+            QPushButton:focus, QLineEdit:focus, QComboBox:focus,
+            QSpinBox:focus {{
+                border: 2px solid {colors["text"]};
+            }}
             QPushButton#primaryButton {{
                 background-color: {colors["primary"]};
                 color: {colors["primary_text"]};
-                border-color: {colors["primary"]};
+                border-color: {colors["border"]};
                 font-weight: 700;
             }}
             QPushButton#primaryButton:hover {{
-                background-color: {colors["primary"]};
-                border-color: {colors["primary"]};
+                background-color: {colors["device_connected_background"]};
+                color: {colors["text"]};
+                border-color: {colors["border"]};
             }}
             QPushButton#secondaryButton {{
                 background-color: {colors["surface_alt"]};
@@ -263,25 +354,42 @@ class ThemeService:
             QPushButton#dangerButton {{
                 background-color: {colors["danger_background"]};
                 color: {colors["danger_text"]};
-                border-color: {colors["danger_background"]};
+                border-color: {colors["border"]};
                 font-weight: 600;
             }}
             QPushButton#dangerButton:hover {{
                 background-color: {colors["danger_hover_background"]};
-                border-color: {colors["danger_hover_background"]};
+                border-color: {colors["border"]};
             }}
             QLineEdit::placeholder {{
                 color: {colors["muted_text"]};
             }}
-            UsbDeviceCard[deviceState="configured"] {{
-                background-color: {colors["configured_background"]};
-                border: 1px solid {colors["configured_border"]};
-                border-radius: 8px;
+            QComboBox::drop-down, QSpinBox::drop-down {{
+                width: 18px;
+                border-left: 1px solid {colors["border"]};
             }}
-            UsbDeviceCard[deviceState="unconfigured"] {{
-                background-color: {colors["unconfigured_background"]};
-                border: 1px solid {colors["unconfigured_border"]};
-                border-radius: 8px;
+            QAbstractItemView {{
+                background-color: {colors["surface"]};
+                color: {colors["text"]};
+                border: 1px solid {colors["border"]};
+                selection-background-color: {colors["primary"]};
+                selection-color: {colors["primary_text"]};
+            }}
+            QToolTip {{
+                background-color: {colors["surface_alt"]};
+                color: {colors["text"]};
+                border: 1px solid {colors["border"]};
+                padding: 4px;
+            }}
+            QDialog {{
+                background-color: {colors["background"]};
+                border: 1px solid {colors["border"]};
+            }}
+            QMessageBox {{
+                background-color: {colors["background"]};
+            }}
+            QMessageBox QPushButton {{
+                min-width: 72px;
             }}
         """
 

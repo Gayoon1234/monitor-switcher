@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from app.services.theme_service import get_stable_card_color
 
 
 class ActivityItem(QFrame):
@@ -18,6 +19,12 @@ class ActivityItem(QFrame):
         self.setProperty(
             "eventState",
             "success" if event.success else "failed",
+        )
+        self.setProperty(
+            "cardColor",
+            get_stable_card_color(
+                f"{event.timestamp.isoformat()}:{event.message}"
+            ),
         )
 
         layout = QHBoxLayout(self)

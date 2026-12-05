@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.models.automation import ActionType, TriggerType
+from app.services.theme_service import get_stable_card_color
 
 
 class AutomationCard(QFrame):
@@ -26,6 +27,10 @@ class AutomationCard(QFrame):
         self.automation = automation
         self.display_service = display_service
         self.usb_service = usb_service
+        self.setProperty(
+            "cardColor",
+            get_stable_card_color(automation.id),
+        )
 
         self._setup_ui()
 
