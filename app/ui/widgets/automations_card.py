@@ -1,14 +1,17 @@
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
 )
 
 from app.models.automation import ActionType, TriggerType
 from app.services.theme_service import get_stable_card_color
+from app.ui.widgets.action_icons import create_action_icon
 
 
 class AutomationCard(QFrame):
@@ -104,22 +107,54 @@ class AutomationCard(QFrame):
             layout.addWidget(no_actions)
 
         buttons_layout = QHBoxLayout()
-        buttons_layout.addStretch()
 
-        edit_button = QPushButton("Edit")
-        edit_button.clicked.connect(
-            lambda: self.edit_requested.emit(self.automation)
+        edit_button = QPushButton()
+        edit_button.setObjectName("editButton")
+        edit_button.setToolTip("Edit automation")
+        edit_button.setAccessibleName("Edit automation")
+        edit_button.setFixedHeight(32)
+        edit_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
         )
+        edit_button.setIconSize(QSize(18, 18))
+        edit_button.ensurePolished()
+        edit_button.setIcon(
+            create_action_icon(
+                "edit",
+                edit_button.palette().color(QPalette.ColorRole.ButtonText),
+            )
+        )
+        edit_button.clicked.connect(self._request_edit)
 
-        delete_button = QPushButton("Delete")
+        delete_button = QPushButton()
         delete_button.setObjectName("dangerButton")
-        delete_button.clicked.connect(
-            lambda: self.delete_requested.emit(self.automation)
+        delete_button.setToolTip("Delete automation")
+        delete_button.setAccessibleName("Delete automation")
+        delete_button.setFixedHeight(32)
+        delete_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
         )
+        delete_button.setIconSize(QSize(18, 18))
+        delete_button.ensurePolished()
+        delete_button.setIcon(
+            create_action_icon(
+                "delete",
+                delete_button.palette().color(QPalette.ColorRole.ButtonText),
+            )
+        )
+        delete_button.clicked.connect(self._request_delete)
 
-        buttons_layout.addWidget(edit_button)
-        buttons_layout.addWidget(delete_button)
+        buttons_layout.addWidget(edit_button, 1)
+        buttons_layout.addWidget(delete_button, 1)
         layout.addLayout(buttons_layout)
+
+    def _request_edit(self):
+        self.edit_requested.emit(self.automation)
+
+    def _request_delete(self):
+        self.delete_requested.emit(self.automation)
 
     def _device_name(self, device_id):
         for device in self.usb_service.get_configured_devices():

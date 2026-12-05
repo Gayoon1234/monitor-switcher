@@ -59,6 +59,23 @@ def test_usb_device_cards_show_connection_and_configuration_state(qapp):
         type(configured_card.nickname_label),
         "deviceStatus",
     ).text() == "Connected"
+    edit_button = configured_card.findChild(QPushButton, "editButton")
+    delete_button = configured_card.findChild(QPushButton, "dangerButton")
+    assert edit_button is not None
+    assert edit_button.icon().isNull() is False
+    assert edit_button.iconSize().width() > 0
+    assert edit_button.accessibleName() == "Edit device"
+    assert delete_button is not None
+    assert delete_button.icon().isNull() is False
+    assert delete_button.iconSize().width() > 0
+    assert delete_button.accessibleName() == "Delete device"
+    configured_card.resize(240, 180)
+    configured_card.show()
+    qapp.processEvents()
+    assert edit_button.width() > 40
+    assert delete_button.width() > 40
+    assert configured_card.width() == 240
+    configured_card.close()
     assert unconfigured_card.property("deviceState") == "unconfigured"
     assert configured_card.property("cardColor") in {
         "sky",

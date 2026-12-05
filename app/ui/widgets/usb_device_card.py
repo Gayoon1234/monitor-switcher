@@ -1,4 +1,5 @@
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QPalette
 
 from PySide6.QtWidgets import (
     QFrame,
@@ -8,9 +9,11 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
 )
 from app.services.theme_service import get_stable_card_color
+from app.ui.widgets.action_icons import create_action_icon
 
 
 class UsbDeviceCard(QFrame):
@@ -91,9 +94,41 @@ class UsbDeviceCard(QFrame):
 
         buttons = QHBoxLayout()
 
-        edit_button = QPushButton("Edit")
-        delete_button = QPushButton("Delete")
+        edit_button = QPushButton()
+        edit_button.setObjectName("editButton")
+        edit_button.setToolTip("Edit device")
+        edit_button.setAccessibleName("Edit device")
+        edit_button.setFixedHeight(32)
+        edit_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        edit_button.setIconSize(QSize(18, 18))
+        edit_button.ensurePolished()
+        edit_button.setIcon(
+            create_action_icon(
+                "edit",
+                edit_button.palette().color(QPalette.ColorRole.ButtonText),
+            )
+        )
+
+        delete_button = QPushButton()
         delete_button.setObjectName("dangerButton")
+        delete_button.setToolTip("Delete device")
+        delete_button.setAccessibleName("Delete device")
+        delete_button.setFixedHeight(32)
+        delete_button.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Fixed,
+        )
+        delete_button.setIconSize(QSize(18, 18))
+        delete_button.ensurePolished()
+        delete_button.setIcon(
+            create_action_icon(
+                "delete",
+                delete_button.palette().color(QPalette.ColorRole.ButtonText),
+            )
+        )
 
         edit_button.clicked.connect(
             self._edit_device
@@ -103,8 +138,8 @@ class UsbDeviceCard(QFrame):
             self._delete_device
         )
 
-        buttons.addWidget(edit_button)
-        buttons.addWidget(delete_button)
+        buttons.addWidget(edit_button, 1)
+        buttons.addWidget(delete_button, 1)
         layout.addLayout(header)
         layout.addWidget(device_name)
         layout.addStretch()

@@ -1,3 +1,5 @@
+from PySide6.QtWidgets import QPushButton
+
 from app.events import EventHook
 from app.models.automation import (
     Action,
@@ -7,6 +9,7 @@ from app.models.automation import (
     TriggerType,
 )
 from app.models.config import ConfigKey
+from app.ui.widgets.automations_card import AutomationCard
 from app.ui.pages.automations import AutomationsPage
 from app.ui.widgets.automation_editor import ActionWidget
 
@@ -88,6 +91,47 @@ def test_automations_page_summarizes_and_displays_cards(qapp):
         type(page.empty_state),
         "automationStatus",
     ).text() == "Enabled"
+    card = page.automations_layout.itemAt(0).widget()
+    edit_button = card.findChild(QPushButton, "editButton")
+    delete_button = card.findChild(QPushButton, "dangerButton")
+    assert edit_button is not None
+    assert edit_button.icon().isNull() is False
+    assert edit_button.iconSize().width() > 0
+    assert edit_button.accessibleName() == "Edit automation"
+    assert delete_button is not None
+    assert delete_button.icon().isNull() is False
+    assert delete_button.iconSize().width() > 0
+    assert delete_button.accessibleName() == "Delete automation"
+
+
+def test_automation_card_action_buttons_emit_automation(qapp):
+    automation = make_automation("Dock connects", True)
+    card = AutomationCard(
+        automation,
+        DisplayServiceStub(),
+        UsbServiceStub(),
+    )
+    card.resize(320, 220)
+    card.show()
+    qapp.processEvents()
+    edit_button = card.findChild(QPushButton, "editButton")
+    delete_button = card.findChild(QPushButton, "dangerButton")
+    assert edit_button is not None
+    assert delete_button is not None
+    assert edit_button.width() > 40
+    assert delete_button.width() > 40
+    assert card.width() == 320
+    edit_requests = []
+    delete_requests = []
+    card.edit_requested.connect(edit_requests.append)
+    card.delete_requested.connect(delete_requests.append)
+
+    edit_button.click()
+    delete_button.click()
+
+    assert edit_requests == [automation]
+    assert delete_requests == [automation]
+    card.close()
 
 
 def test_automations_page_refreshes_when_config_changes(qapp):
