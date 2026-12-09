@@ -1,9 +1,14 @@
+import logging
+
 import win32com.client
 
 from monitorcontrol import InputSource, get_monitors
 
 from app.hardware.display import DisplayController, DisplayDiscovery
 from app.models.display import Display, DisplayInput, InputType
+
+
+logger = logging.getLogger(__name__)
 
 
 class WindowsDisplayController(DisplayController, DisplayDiscovery):
@@ -82,7 +87,15 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
                 capabilities = display_object.get_vcp_capabilities()
         except Exception:
             # get_vcp_capabilities does not work on the HP w1907...don't know why...
-            if display_object.vcp.description == "HP w1907 Wide LCD Monitor":
+            logger.exception(
+                "Could not read VCP capabilities for display %r",
+                getattr(display_object, "vcp", None),
+            )
+            vcp = getattr(display_object, "vcp", None)
+            if (
+                getattr(vcp, "description", None)
+                == "HP w1907 Wide LCD Monitor"
+            ):
                 return [
                     DisplayInput("ANALOG1", InputType.ANALOG),
                     DisplayInput("DVI1", InputType.DVI),
@@ -136,6 +149,10 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
             with display_object:
                 value = display_object.get_input_source()
         except Exception:
+            logger.exception(
+                "Could not read the current input for display %r",
+                display_object,
+            )
             return None
 
         for input_source in InputSource:
