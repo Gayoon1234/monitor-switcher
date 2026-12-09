@@ -105,3 +105,22 @@ environment:
 uv lock
 uv sync
 ```
+
+## Develop the documentation site
+
+From the repository root, install the documentation dependencies and start the
+local site:
+
+```powershell
+cd docs
+npm install
+npm start
+```
+
+Create a production build with:
+
+```powershell
+npm run build
+```
+
+The generated static site is written to `docs/build/`.
