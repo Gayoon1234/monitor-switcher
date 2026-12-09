@@ -33,12 +33,16 @@ class FakeActivityRepository:
 
     def __init__(self):
         self.events: list[ActivityEvent] = []
+        self.closed = False
 
     def append(self, event: ActivityEvent) -> None:
         self.events.append(event)
 
     def load(self) -> list[ActivityEvent]:
         return list(self.events)
+
+    def close(self) -> None:
+        self.closed = True
 
 
 class FakeConfigRepository:
@@ -477,7 +481,9 @@ def test_activity_logging_can_start_disabled():
 
 def test_config_changes_update_automations_and_activity_logging():
     initial_automation = create_automation(name="Initial")
-    service, _, _ = create_automation_service([initial_automation])
+    service, _, activity_repository = create_automation_service(
+        [initial_automation]
+    )
     replacement_automation = create_automation(name="Replacement")
 
     service.config_repository.update_config(
@@ -492,3 +498,4 @@ def test_config_changes_update_automations_and_activity_logging():
     assert service.automations == [replacement_automation]
     assert service.activity_logging_paused is True
     service.close()
+    assert activity_repository.closed is True

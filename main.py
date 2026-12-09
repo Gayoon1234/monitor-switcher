@@ -25,87 +25,61 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# -------------------------
-# Qt application
-# -------------------------
-app = QApplication(sys.argv)
-repository = ConfigRepository()
-settings = repository.get_config(ConfigKey.SETTINGS)
-theme_service = ThemeService()
-theme_service.set_active_theme(settings.active_theme)
-app.setStyleSheet(theme_service.get_stylesheet())
+def main() -> int:
+    app = QApplication(sys.argv)
+    repository = ConfigRepository()
+    settings = repository.get_config(ConfigKey.SETTINGS)
+    theme_service = ThemeService()
+    theme_service.set_active_theme(settings.active_theme)
+    app.setStyleSheet(theme_service.get_stylesheet())
+
+    display_controller = WindowsDisplayController()
+    usb_monitor = WindowsUsbDeviceMonitor()
+
+    display_service = DisplayService(
+        display_controller=display_controller,
+        display_discovery=display_controller,
+        repository=repository,
+    )
+
+    activity_repository = ActivityRepository()
+    usb_service = UsbService(
+        device_monitor=usb_monitor,
+        repository=repository,
+    )
+
+    automation_service = AutomationService(
+        display_service=display_service,
+        activity_repository=activity_repository,
+        config_repository=repository,
+    )
+
+    usb_monitor_service = UsbMonitorService()
+    usb_monitor_service.device_events.subscribe(
+        automation_service.handle_device_event
+    )
+    usb_monitor_adapter = QtUsbMonitorAdapter(
+        device_monitor=usb_monitor,
+        monitor_service=usb_monitor_service,
+        parent=app,
+    )
+
+    if settings.usb_monitor_enabled:
+        usb_monitor_adapter.start(settings.usb_monitor_interval_ms)
+
+    window = MainWindow(
+        display_service=display_service,
+        usb_service=usb_service,
+        repository=repository,
+        automation_service=automation_service,
+        theme_service=theme_service,
+        usb_monitor_adapter=usb_monitor_adapter,
+    )
+    window.show()
+
+    logger.info("Monitor Switcher started")
+    return app.exec()
 
 
-# -------------------------
-# Hardware
-# -------------------------
-display_controller = WindowsDisplayController()
-usb_monitor = WindowsUsbDeviceMonitor()
-
-
-# -------------------------
-# Services
-# -------------------------
-display_service = DisplayService(
-    display_controller=display_controller,
-    display_discovery=display_controller,
-    repository=repository,
-)
-
-activity_repository = ActivityRepository()
-
-usb_service = UsbService(
-    device_monitor=usb_monitor,
-    repository=repository,
-)
-
-
-# -------------------------
-# Automations
-# -------------------------
-automation_service = AutomationService(
-    display_service=display_service,
-    activity_repository=activity_repository,
-    config_repository=repository,
-)
-
-
-# -------------------------
-# USB event monitoring
-# -------------------------
-usb_monitor_service = UsbMonitorService()
-
-usb_monitor_service.device_events.subscribe(
-    automation_service.handle_device_event
-)
-usb_monitor_adapter = QtUsbMonitorAdapter(
-    device_monitor=usb_monitor,
-    monitor_service=usb_monitor_service,
-    parent=app,
-)
-
-if settings.usb_monitor_enabled:
-    usb_monitor_adapter.start(settings.usb_monitor_interval_ms)
-
-
-# -------------------------
-# Main window
-# -------------------------
-window = MainWindow(
-    display_service=display_service,
-    usb_service=usb_service,
-    repository=repository,
-    automation_service=automation_service,
-    theme_service=theme_service,
-    usb_monitor_adapter=usb_monitor_adapter,
-)
-
-window.show()
-
-
-# -------------------------
-# Start application
-# -------------------------
-logger.info("Monitor Switcher started")
-
-sys.exit(app.exec())
+if __name__ == "__main__":
+    sys.exit(main())

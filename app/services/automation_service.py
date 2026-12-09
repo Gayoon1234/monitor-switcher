@@ -37,6 +37,13 @@ class AutomationService:
 
     def close(self) -> None:
         self._unsubscribe_config()
+        close_repository = getattr(
+            self.activity_repository,
+            "close",
+            None,
+        )
+        if close_repository is not None:
+            close_repository()
 
     def _on_config_changed(self, key: ConfigKey) -> None:
         if key is ConfigKey.AUTOMATIONS:

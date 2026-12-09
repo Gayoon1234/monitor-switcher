@@ -1,7 +1,7 @@
 import pytest
 
 import app.hardware.windows_display as windows_display_module
-from app.models.display import Display, DisplayInput, InputType
+from app.models.display import Display, InputType
 from monitorcontrol import InputSource
 
 
