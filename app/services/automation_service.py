@@ -142,6 +142,45 @@ class AutomationService:
                         )
                     )
 
+            elif action.type == ActionType.SET_BRIGHTNESS:
+                try:
+                    self.display_service.set_brightness(
+                        action.display_id,
+                        action.brightness,
+                    )
+
+                    self._emit_activity(
+                        ActivityEvent(
+                            timestamp=datetime.now(),
+                            event_type="action",
+                            message=(
+                                f"{action.display_id} → "
+                                f"Brightness {action.brightness}%"
+                            ),
+                            success=True,
+                        )
+                    )
+
+                except Exception as error:
+                    logger.exception(
+                        "Automation brightness action failed: %s → %s%%",
+                        action.display_id,
+                        action.brightness,
+                    )
+
+                    self._emit_activity(
+                        ActivityEvent(
+                            timestamp=datetime.now(),
+                            event_type="action",
+                            message=(
+                                f"Failed to set brightness for "
+                                f"{action.display_id} to "
+                                f"{action.brightness}%: {error}"
+                            ),
+                            success=False,
+                        )
+                    )
+
     def _emit_activity(self, event: ActivityEvent) -> None:
         if self.activity_logging_paused:
             return

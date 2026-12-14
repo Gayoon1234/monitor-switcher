@@ -121,6 +121,7 @@ class AppConfig:
                                 "type": action.type.value,
                                 "display_id": action.display_id,
                                 "input_id": action.input_id,
+                                "brightness": action.brightness,
                             }
                             for action in automation.actions
                         ],
@@ -226,23 +227,10 @@ def _automation(value: object) -> Automation:
             ),
         )
         actions = [
-            Action(
-                type=ActionType(_string(action.get("type"), "action.type")),
-                display_id=_optional_string(
-                    action.get("display_id"),
-                    "action.display_id",
-                ),
-                input_id=_optional_string(
-                    action.get("input_id"),
-                    "action.input_id",
-                ),
-            )
-            for action in (
-                _require_dict(item, "Automation action")
-                for item in _require_list(
-                    data.get("actions", []),
-                    "automation.actions",
-                )
+            _action(item)
+            for item in _require_list(
+                data.get("actions", []),
+                "automation.actions",
             )
         ]
     except ValueError as error:
@@ -254,6 +242,30 @@ def _automation(value: object) -> Automation:
         enabled=_bool(data.get("enabled"), "automation.enabled"),
         trigger=trigger,
         actions=actions,
+    )
+
+
+def _action(value: object) -> Action:
+    data = _require_dict(value, "Automation action")
+    action_type = ActionType(_string(data.get("type"), "action.type"))
+    brightness = _optional_int(data.get("brightness"), "action.brightness")
+
+    if action_type is ActionType.SET_BRIGHTNESS and (
+        brightness is None or not 0 <= brightness <= 100
+    ):
+        raise ValueError("action.brightness must be between 0 and 100.")
+
+    return Action(
+        type=action_type,
+        display_id=_optional_string(
+            data.get("display_id"),
+            "action.display_id",
+        ),
+        input_id=_optional_string(
+            data.get("input_id"),
+            "action.input_id",
+        ),
+        brightness=brightness,
     )
 
 

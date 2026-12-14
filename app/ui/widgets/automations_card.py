@@ -95,6 +95,17 @@ class AutomationCard(QFrame):
                     action.display_id or "Unknown display",
                 )
                 action_text = f"{display_name}  →  {action.input_id or 'Unknown input'}"
+            elif action.type == ActionType.SET_BRIGHTNESS:
+                display_name = display_names.get(
+                    action.display_id,
+                    action.display_id or "Unknown display",
+                )
+                brightness = (
+                    f"{action.brightness}%"
+                    if action.brightness is not None
+                    else "Unknown"
+                )
+                action_text = f"{display_name}  →  Brightness {brightness}"
             elif action.type == ActionType.DO_NOTHING:
                 action_text = "Do nothing"
             else:

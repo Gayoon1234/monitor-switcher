@@ -7,11 +7,10 @@ class TriggerType(Enum):
     DEVICE_CONNECTED = "device_connected"
     DEVICE_DISCONNECTED = "device_disconnected"
 
-# Do nothing doesn't do anything (crazy I know) but is used for testing.
-# Or to create a placeholder.
-# Automations only switch the display input - but can be expanded later.
+# Do nothing is useful as a placeholder.
 class ActionType(Enum):
     SWITCH_INPUT = "switch_input"
+    SET_BRIGHTNESS = "set_brightness"
     DO_NOTHING = "do_nothing"
 
 
@@ -26,6 +25,7 @@ class Action:
     type: ActionType
     display_id: str | None = None
     input_id: str | None = None
+    brightness: int | None = None
 
 
 @dataclass

@@ -347,6 +347,7 @@ Defined in `app/models/automation.py`.
 
 - `ActionType`
   - `SWITCH_INPUT`
+  - `SET_BRIGHTNESS`
   - `DO_NOTHING`
 
 - `Trigger`
@@ -357,11 +358,12 @@ Defined in `app/models/automation.py`.
   - `type`: action kind
   - `display_id`: target display
   - `input_id`: target input source on that display
+  - `brightness`: target brightness from 0 to 100 for `SET_BRIGHTNESS`
 
 - `Automation`
   - `id`, `name`, `enabled`, `trigger`, `actions`
 
-The automation format is intentionally simple: the app currently focuses on a single event type and a single action type.
+Automations can contain multiple actions, including switching an input and setting monitor brightness.
 
 ### 3.4 Event models
 

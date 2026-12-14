@@ -81,6 +81,33 @@ def test_get_config_loads_typed_models(tmp_path):
     ]
 
 
+def test_brightness_action_round_trips_in_config(tmp_path):
+    automation = make_automation()
+    automation.actions = [
+        Action(
+            ActionType.SET_BRIGHTNESS,
+            display_id="display-1",
+            brightness=72,
+        )
+    ]
+    repository = ConfigRepository(tmp_path / "config.json")
+
+    repository.update_config(ConfigKey.AUTOMATIONS, [automation])
+
+    assert repository.get_config(ConfigKey.AUTOMATIONS) == [automation]
+
+
+@pytest.mark.parametrize("brightness", [None, -1, 101, True])
+def test_brightness_action_rejects_invalid_value(brightness):
+    data = AppConfig(automations=[make_automation()]).to_dict()
+    action = data["automations"][0]["actions"][0]
+    action["type"] = ActionType.SET_BRIGHTNESS.value
+    action["brightness"] = brightness
+
+    with pytest.raises(ValueError, match="Invalid automation"):
+        AppConfig.from_dict(data)
+
+
 def test_add_and_remove_config_items_persist_and_notify(tmp_path):
     repository = ConfigRepository(tmp_path / "config.json")
     changes = []

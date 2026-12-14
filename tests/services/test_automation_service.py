@@ -16,6 +16,7 @@ class FakeDisplayService:
 
     def __init__(self):
         self.calls = []
+        self.brightness_calls = []
         self.error: Exception | None = None
 
     def switch_input(
@@ -24,6 +25,16 @@ class FakeDisplayService:
         input_id: str | None,
     ) -> None:
         self.calls.append((display_id, input_id))
+
+        if self.error is not None:
+            raise self.error
+
+    def set_brightness(
+        self,
+        display_id: str | None,
+        brightness: int | None,
+    ) -> None:
+        self.brightness_calls.append((display_id, brightness))
 
         if self.error is not None:
             raise self.error
@@ -139,6 +150,62 @@ def test_matching_enabled_automation_executes_action():
     ]
 
     assert repository.events[1].success is True
+
+
+def test_brightness_action_sets_display_and_logs_success():
+    automation = create_automation(
+        actions=[
+            Action(
+                type=ActionType.SET_BRIGHTNESS,
+                display_id="display-001",
+                brightness=68,
+            )
+        ]
+    )
+    service, display_service, repository = create_automation_service(
+        [automation]
+    )
+
+    service.handle_device_event(
+        DeviceEvent(
+            device_id="USB\\TEST_DEVICE",
+            event_type=DeviceEventType.CONNECTED,
+        )
+    )
+
+    assert display_service.brightness_calls == [("display-001", 68)]
+    assert repository.events[-1].message == (
+        "display-001 → Brightness 68%"
+    )
+    assert repository.events[-1].success is True
+
+
+def test_failed_brightness_action_logs_failure():
+    automation = create_automation(
+        actions=[
+            Action(
+                type=ActionType.SET_BRIGHTNESS,
+                display_id="display-001",
+                brightness=68,
+            )
+        ]
+    )
+    service, display_service, repository = create_automation_service(
+        [automation]
+    )
+    display_service.error = RuntimeError("Display unavailable")
+
+    service.handle_device_event(
+        DeviceEvent(
+            device_id="USB\\TEST_DEVICE",
+            event_type=DeviceEventType.CONNECTED,
+        )
+    )
+
+    assert display_service.brightness_calls == [("display-001", 68)]
+    assert repository.events[-1].success is False
+    assert "Failed to set brightness" in repository.events[-1].message
+    assert "Display unavailable" in repository.events[-1].message
 
 
 def test_wrong_device_does_not_execute_automation():
