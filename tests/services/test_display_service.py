@@ -35,6 +35,7 @@ class FakeDisplayController:
     def __init__(self):
         self.set_displays_calls = []
         self.switch_input_calls = []
+        self.set_brightness_calls = []
         self.error = None
 
     def set_displays(self, displays):
@@ -42,6 +43,12 @@ class FakeDisplayController:
 
     def switch_input(self, display_id, input_id):
         self.switch_input_calls.append((display_id, input_id))
+
+        if self.error is not None:
+            raise self.error
+
+    def set_brightness(self, display_id, brightness):
+        self.set_brightness_calls.append((display_id, brightness))
 
         if self.error is not None:
             raise self.error
@@ -164,6 +171,7 @@ def test_refresh_displays_updates_current_inputs():
             DisplayInput("HDMI1", InputType.HDMI),
         ],
     )
+    live_display.brightness = 64
 
     service, _, _, _ = create_service(
         repository_displays=[saved_display],
@@ -171,6 +179,7 @@ def test_refresh_displays_updates_current_inputs():
     )
 
     assert service.get_displays()[0].current_input == "HDMI1"
+    assert service.get_displays()[0].brightness == 64
 
 
 def test_switch_input_updates_controller_and_display():
@@ -242,8 +251,57 @@ def test_switch_input_unknown_display_raises_error():
     assert controller.switch_input_calls == []
 
 
+def test_set_brightness_updates_controller_and_display():
+    display = create_display()
+    service, _, _, controller = create_service(
+        repository_displays=[display],
+        discovered_displays=[display],
+    )
+
+    service.set_brightness("display-001", 72)
+
+    assert controller.set_brightness_calls == [("display-001", 72)]
+    assert display.brightness == 72
+
+
+def test_set_brightness_rejects_out_of_range_value():
+    display = create_display()
+    service, _, _, controller = create_service(
+        repository_displays=[display],
+        discovered_displays=[display],
+    )
+
+    try:
+        service.set_brightness("display-001", 101)
+    except ValueError as error:
+        assert str(error) == "Brightness must be between 0 and 100."
+    else:
+        raise AssertionError("Expected ValueError")
+
+    assert controller.set_brightness_calls == []
+
+
+def test_set_brightness_does_not_update_display_when_controller_fails():
+    display = create_display()
+    service, _, _, controller = create_service(
+        repository_displays=[display],
+        discovered_displays=[display],
+    )
+    controller.error = RuntimeError("Display unavailable")
+
+    try:
+        service.set_brightness("display-001", 72)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("Expected RuntimeError")
+
+    assert display.brightness is None
+
+
 def test_external_display_config_update_refreshes_service_and_controller():
     initial_display = create_display(display_id="display-001")
+    initial_display.brightness = 45
     updated_display = create_display(display_id="display-002")
     service, repository, _, controller = create_service(
         repository_displays=[initial_display],
@@ -253,4 +311,5 @@ def test_external_display_config_update_refreshes_service_and_controller():
     repository.update_config(ConfigKey.DISPLAYS, [updated_display])
 
     assert service.get_displays() == [updated_display]
+    assert service.get_displays()[0].brightness == 45
     assert controller.set_displays_calls == [[updated_display]]

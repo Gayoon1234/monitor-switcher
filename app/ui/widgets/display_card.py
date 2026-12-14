@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QFrame,
+    QSlider,
     QVBoxLayout,
 )
 from app.services.theme_service import get_stable_card_color
@@ -70,10 +71,38 @@ class DisplayCard(QFrame):
             self._switch_input
         )
 
+        self.brightness_label = QLabel()
+        self.brightness_label.setObjectName("mutedText")
+        self.brightness_slider = QSlider(Qt.Orientation.Horizontal)
+        self.brightness_slider.setRange(0, 100)
+        self.brightness_slider.setTracking(False)
+        self.brightness_slider.setEnabled(
+            self.display.brightness is not None
+        )
+        self.brightness_slider.setToolTip(
+            "Adjust brightness using DDC/CI."
+        )
+        if self.display.brightness is not None:
+            self.brightness_slider.setValue(self.display.brightness)
+            self._update_brightness_label(self.display.brightness)
+        else:
+            self.brightness_label.setText("Brightness unavailable")
+            self.brightness_slider.setToolTip(
+                "Brightness control is unavailable for this display."
+            )
+        self.brightness_slider.sliderMoved.connect(
+            self._update_brightness_label
+        )
+        self.brightness_slider.valueChanged.connect(
+            self._set_brightness
+        )
+
         layout.addLayout(header)
         layout.addWidget(self.current_input)
         layout.addWidget(QLabel("Switch input"))
         layout.addWidget(self.input_selector)
+        layout.addWidget(self.brightness_label)
+        layout.addWidget(self.brightness_slider)
 
     def _switch_input(self, input_id):
         if input_id == self.display.current_input:
@@ -89,3 +118,17 @@ class DisplayCard(QFrame):
         self.current_input.setText(
             f"Current input: {input_id}"
         )
+
+    def _update_brightness_label(self, brightness):
+        self.brightness_label.setText(f"Brightness: {brightness}%")
+
+    def _set_brightness(self, brightness):
+        if brightness == self.display.brightness:
+            return
+
+        self.display_service.set_brightness(
+            self.display.id,
+            brightness,
+        )
+        self.display.brightness = brightness
+        self._update_brightness_label(brightness)

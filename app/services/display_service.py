@@ -24,7 +24,7 @@ class DisplayService:
             self.displays = self.display_discovery.get_displays()
             self.repository.update_config(ConfigKey.DISPLAYS, self.displays)
         else:
-            self._refresh_current_inputs()
+            self._refresh_live_state()
 
         self._rebuild_display_lookup()
         self.display_controller.set_displays(self.displays)
@@ -57,6 +57,18 @@ class DisplayService:
 
         display.current_input = input_id
 
+    def set_brightness(
+        self,
+        display_id: str,
+        brightness: int,
+    ) -> None:
+        if not 0 <= brightness <= 100:
+            raise ValueError("Brightness must be between 0 and 100.")
+
+        display = self._find_display(display_id)
+        self.display_controller.set_brightness(display_id, brightness)
+        display.brightness = brightness
+
     def _find_display(self, display_id: str) -> Display:
         try:
             return self._display_by_id[display_id]
@@ -69,24 +81,38 @@ class DisplayService:
             for display in self.displays
         }
 
-    def _refresh_current_inputs(self) -> None:
+    def _refresh_live_state(self) -> None:
         live_displays = self.display_discovery.get_displays()
-
-        current_inputs = {
-            display.windows_device_id: display.current_input
+        live_displays_by_device_id = {
+            display.windows_device_id: display
             for display in live_displays
         }
 
         for display in self.displays:
-            if display.windows_device_id in current_inputs:
-                display.current_input = current_inputs[
-                    display.windows_device_id
-                ]
+            live_display = live_displays_by_device_id.get(
+                display.windows_device_id
+            )
+            if live_display is None:
+                continue
+
+            display.current_input = live_display.current_input
+            display.brightness = live_display.brightness
 
     def _on_config_changed(self, key: ConfigKey) -> None:
         if key is not ConfigKey.DISPLAYS:
             return
 
+        live_state = {
+            display.windows_device_id: display
+            for display in self.displays
+        }
         self.displays = self.repository.get_config(ConfigKey.DISPLAYS)
+        for display in self.displays:
+            previous_display = live_state.get(display.windows_device_id)
+            if previous_display is None:
+                continue
+            display.current_input = previous_display.current_input
+            display.brightness = previous_display.brightness
+
         self._rebuild_display_lookup()
         self.display_controller.set_displays(self.displays)

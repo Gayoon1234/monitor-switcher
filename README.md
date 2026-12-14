@@ -9,6 +9,7 @@ Designed for multi-computer workstations, Monitor Switcher complements existing 
 ## Features
 
 - **USB Device Detection** – Discover and monitor connected USB devices and peripherals.
+- **Monitor Brightness Control** – Adjust brightness on displays that support DDC/CI.
 - **Automatic Monitor Switching** – Switch display inputs in response to USB connection and disconnection events.
 - **Configurable Automations** – Define rules that connect hardware events to display actions.
 - **Multi-Monitor Management** – Coordinate input switching across multiple displays.

@@ -9,8 +9,14 @@ from app.ui.pages.my_devices import MyDevicesPage
 
 
 class DisplayServiceStub:
+    def __init__(self):
+        self.brightness_calls = []
+
     def switch_input(self, display_id, input_id):
         pass
+
+    def set_brightness(self, display_id, brightness):
+        self.brightness_calls.append((display_id, brightness))
 
     def get_displays(self):
         return []
@@ -257,3 +263,27 @@ def test_display_card_disables_input_selector_when_no_inputs(qapp):
     assert card.status.accessibleName() == "Connected"
     assert card.status.toolTip() == "Connected"
     assert not card.input_selector.isEnabled()
+    assert not card.brightness_slider.isEnabled()
+    assert card.brightness_label.text() == "Brightness unavailable"
+
+
+def test_display_card_controls_supported_display_brightness(qapp):
+    display = Display(
+        id="display-1",
+        name="Main Display",
+        windows_device_id="DISPLAY\\MONITOR",
+        inputs=[],
+        brightness=35,
+    )
+
+    display_service = DisplayServiceStub()
+    card = DisplayCard(display, display_service)
+    card.brightness_slider.setValue(52)
+
+    assert card.brightness_slider.isEnabled()
+    assert card.brightness_slider.minimum() == 0
+    assert card.brightness_slider.maximum() == 100
+    assert card.brightness_slider.value() == 52
+    assert card.brightness_label.text() == "Brightness: 52%"
+    assert display_service.brightness_calls == [("display-1", 52)]
+    assert display.brightness == 52

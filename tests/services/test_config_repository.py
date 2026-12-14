@@ -146,6 +146,21 @@ def test_update_config_persists_values_and_returns_isolated_copies(tmp_path):
     )
 
 
+def test_display_brightness_is_not_persisted(tmp_path):
+    config_path = tmp_path / "config.json"
+    display = make_display()
+    display.brightness = 58
+    repository = ConfigRepository(config_path)
+
+    repository.update_config(ConfigKey.DISPLAYS, [display])
+
+    saved_data = json.loads(config_path.read_text(encoding="utf-8"))
+    assert "brightness" not in saved_data["displays"][0]
+    assert ConfigRepository(config_path).get_config(
+        ConfigKey.DISPLAYS
+    )[0].brightness is None
+
+
 def test_settings_default_values_and_legacy_migration(tmp_path):
     config_path = tmp_path / "config.json"
     config_path.write_text(

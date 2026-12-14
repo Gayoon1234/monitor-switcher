@@ -18,14 +18,19 @@ class FakeDisplayObject:
         current_input=None,
         capabilities_error=None,
         current_input_error=None,
+        brightness=None,
+        brightness_error=None,
         description="Test Monitor",
     ):
         self.capabilities = capabilities
         self.current_input = current_input
         self.capabilities_error = capabilities_error
         self.current_input_error = current_input_error
+        self.brightness = brightness
+        self.brightness_error = brightness_error
         self.vcp = FakeVcp(description)
         self.set_input_calls = []
+        self.set_luminance_calls = []
 
     def __enter__(self):
         return self
@@ -45,6 +50,14 @@ class FakeDisplayObject:
 
     def set_input_source(self, input_id):
         self.set_input_calls.append(input_id)
+
+    def get_luminance(self):
+        if self.brightness_error is not None:
+            raise self.brightness_error
+        return self.brightness
+
+    def set_luminance(self, brightness):
+        self.set_luminance_calls.append(brightness)
 
 
 class FakeWmiDevice:
@@ -101,8 +114,38 @@ def test_switch_input_rejects_unknown_display(monkeypatch):
         controller.switch_input("display-999", "HDMI1")
 
 
+def test_set_brightness_updates_mapped_display(monkeypatch):
+    display_object = FakeDisplayObject(brightness=40)
+    monkeypatch.setattr(
+        windows_display_module,
+        "get_monitors",
+        lambda: [display_object],
+    )
+    controller = windows_display_module.WindowsDisplayController()
+    display = make_display()
+    controller.set_displays([display])
+
+    controller.set_brightness("display-001", 65)
+
+    assert display_object.set_luminance_calls == [65]
+    assert display.brightness == 65
+
+
+def test_set_brightness_rejects_unknown_display(monkeypatch):
+    monkeypatch.setattr(
+        windows_display_module,
+        "get_monitors",
+        lambda: [],
+    )
+    controller = windows_display_module.WindowsDisplayController()
+
+    with pytest.raises(KeyError, match="Display not configured"):
+        controller.set_brightness("display-999", 65)
+
+
 def test_get_displays_enumerates_pnp_devices(monkeypatch):
     display_object = FakeDisplayObject(
+        brightness=58,
         capabilities={
             "inputs": [
                 type("InputSource", (), {"name": "HDMI1"})(),
@@ -151,6 +194,21 @@ def test_get_displays_enumerates_pnp_devices(monkeypatch):
         ("ANALOG1", InputType.ANALOG),
     ]
     assert displays[0].current_input == "HDMI1"
+    assert displays[0].brightness == 58
+
+
+def test_get_brightness_handles_unavailable_monitor(monkeypatch):
+    monkeypatch.setattr(
+        windows_display_module,
+        "get_monitors",
+        lambda: [],
+    )
+    controller = windows_display_module.WindowsDisplayController()
+
+    assert controller._get_brightness(
+        FakeDisplayObject(brightness_error=RuntimeError("unsupported"))
+    ) is None
+    assert controller._get_brightness(None) is None
 
 
 @pytest.mark.parametrize(

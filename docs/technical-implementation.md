@@ -195,6 +195,7 @@ classDiagram
         +str windows_device_id
         +list~DisplayInput~ inputs
         +str current_input
+        +int brightness
     }
 
     class DisplayInput {
@@ -318,8 +319,9 @@ Defined in `app/models/display.py`.
   - `windows_device_id`: Windows PnP device ID
   - `inputs`: list of supported inputs
   - `current_input`: last known active input
+  - `brightness`: current DDC/CI luminance value, when supported
 
-This structure is persisted to `config.json` and used to map display IDs to actual hardware devices.
+The display identity and inputs are persisted to `config.json` and used to map display IDs to actual hardware devices. Brightness is read from the monitor at startup and controlled from the My Devices page; the live value is not persisted.
 
 ### 3.2 USB device models
 

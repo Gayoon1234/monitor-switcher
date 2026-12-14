@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 # DP and Composite are not tested, neither are displays with multiple inputs of the same type. 
@@ -23,3 +23,4 @@ class Display:
     windows_device_id: str 
     inputs: list[DisplayInput]
     current_input: str | None = None
+    brightness: int | None = field(default=None, compare=False)

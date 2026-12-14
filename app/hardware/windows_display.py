@@ -42,6 +42,18 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
         if display is not None:
             display.current_input = input_id
 
+    def set_brightness(self, display_id: str, brightness: int) -> None:
+        display_object = self._display_object_map.get(display_id)
+        if display_object is None:
+            raise KeyError(f"Display not configured for switching: {display_id}")
+
+        with display_object:
+            display_object.set_luminance(brightness)
+
+        display = self._display_lookup.get(display_id)
+        if display is not None:
+            display.brightness = brightness
+
     def get_displays(self) -> list[Display]:
         wmi = win32com.client.GetObject("winmgmts:")
         # Win32_DesktopMonitor does not detect my beloved hp w1907, so PnPEntity it is.
@@ -64,6 +76,7 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
 
             inputs = self._get_inputs(display_object)
             current_input = self._get_current_input(display_object, inputs)
+            brightness = self._get_brightness(display_object)
 
             result.append(
                 Display(
@@ -72,10 +85,25 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
                     windows_device_id=device.DeviceID,
                     inputs=inputs,
                     current_input=current_input,
+                    brightness=brightness,
                 )
             )
 
         return result
+
+    def _get_brightness(self, display_object) -> int | None:
+        if display_object is None:
+            return None
+
+        try:
+            with display_object:
+                return display_object.get_luminance()
+        except Exception:
+            logger.exception(
+                "Could not read brightness for display %r",
+                display_object,
+            )
+            return None
 
 
     def _get_inputs(self, display_object) -> list[DisplayInput]:
