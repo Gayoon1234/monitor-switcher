@@ -17,6 +17,7 @@ class FakeDisplayService:
     def __init__(self):
         self.calls = []
         self.brightness_calls = []
+        self.execution_order = []
         self.error: Exception | None = None
 
     def switch_input(
@@ -25,6 +26,7 @@ class FakeDisplayService:
         input_id: str | None,
     ) -> None:
         self.calls.append((display_id, input_id))
+        self.execution_order.append(("input", display_id, input_id))
 
         if self.error is not None:
             raise self.error
@@ -35,6 +37,7 @@ class FakeDisplayService:
         brightness: int | None,
     ) -> None:
         self.brightness_calls.append((display_id, brightness))
+        self.execution_order.append(("brightness", display_id, brightness))
 
         if self.error is not None:
             raise self.error
@@ -178,6 +181,36 @@ def test_brightness_action_sets_display_and_logs_success():
         "display-001 → Brightness 68%"
     )
     assert repository.events[-1].success is True
+
+
+def test_brightness_action_is_applied_before_input_switch():
+    automation = create_automation(
+        actions=[
+            Action(
+                type=ActionType.SWITCH_INPUT,
+                display_id="display-001",
+                input_id="HDMI1",
+            ),
+            Action(
+                type=ActionType.SET_BRIGHTNESS,
+                display_id="display-001",
+                brightness=68,
+            ),
+        ]
+    )
+    service, display_service, _ = create_automation_service([automation])
+
+    service.handle_device_event(
+        DeviceEvent(
+            device_id="USB\\TEST_DEVICE",
+            event_type=DeviceEventType.CONNECTED,
+        )
+    )
+
+    assert display_service.execution_order == [
+        ("brightness", "display-001", 68),
+        ("input", "display-001", "HDMI1"),
+    ]
 
 
 def test_failed_brightness_action_logs_failure():

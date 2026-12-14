@@ -363,7 +363,7 @@ Defined in `app/models/automation.py`.
 - `Automation`
   - `id`, `name`, `enabled`, `trigger`, `actions`
 
-Automations can contain multiple actions, including switching an input and setting monitor brightness.
+Automations can contain multiple actions, including switching an input and setting monitor brightness. Brightness actions are ordered before input-switch actions so the monitor is adjusted before changing inputs.
 
 ### 3.4 Event models
 

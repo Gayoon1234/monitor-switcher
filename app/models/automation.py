@@ -39,3 +39,9 @@ class Automation:
     enabled: bool # skip this automation if false
     trigger: Trigger # Trigger type + device id (i.e. when device X connects or disconnects) 
     actions: list[Action] # ActionType + display + input (i.e. switch display Y to input Z)
+
+    def __post_init__(self):
+        self.actions = sorted(
+            self.actions,
+            key=lambda action: action.type is not ActionType.SET_BRIGHTNESS,
+        )
