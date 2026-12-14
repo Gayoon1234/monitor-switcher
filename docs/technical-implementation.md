@@ -17,8 +17,9 @@ flowchart TB
     subgraph Desktop["PySide6 Desktop Application"]
         Main["main.py<br/>Composition root"]
         Window["MainWindow"]
-        Pages["UI Pages<br/>Devices, Automations, Activity, Settings"]
-        QtAdapter["Qt Service/Event Adapters"]
+        Pages["UI Pages<br/>My Devices, Find Device, Automations, Activity, Settings"]
+        ServiceEvents["QtServiceEventAdapter"]
+        UsbPoller["QtUsbMonitorAdapter"]
     end
 
     subgraph Application["Application Services"]
@@ -31,7 +32,7 @@ flowchart TB
 
     subgraph Domain["Domain Models"]
         ConfigModels["AppConfig / AppSettings / ConfigKey"]
-        Models["Display / UsbDevice / Automation / Events"]
+        Models["Display / UsbDevice / Automation / Actions / Events"]
     end
 
     subgraph Persistence["Persistence"]
@@ -54,18 +55,19 @@ flowchart TB
     Main --> UsbService
     Main --> AutomationService
     Main --> UsbMonitorService
+    Main --> UsbPoller
     Main --> ThemeService
 
     Window --> Pages
-    Window --> QtAdapter
+    Window --> ServiceEvents
+    Window --> AutomationService
     Pages --> DisplayService
     Pages --> UsbService
-    Pages --> AutomationService
-    Pages --> ConfigRepo
+    Pages -->|"automation CRUD"| ConfigRepo
 
-    QtAdapter -->|"Qt signals"| Pages
-    QtAdapter -->|"EventHook subscriptions"| AutomationService
-    QtAdapter -->|"EventHook subscriptions"| UsbService
+    ServiceEvents -->|"Qt signals"| Pages
+    AutomationService -.->|"activity_events"| ServiceEvents
+    UsbService -.->|"devices_changed"| ServiceEvents
 
     AutomationService --> DisplayService
     AutomationService --> ActivityRepo
@@ -75,13 +77,15 @@ flowchart TB
     DisplayService --> DisplayController
     UsbService --> UsbMonitor
     UsbService --> ConfigRepo
+    UsbPoller --> UsbMonitorService
+    UsbPoller --> UsbMonitor
 
     ConfigRepo --> ConfigModels
     ConfigRepo --> Config
     ConfigRepo -.->|"config_changed(ConfigKey)"| DisplayService
     ConfigRepo -.->|"config_changed(ConfigKey)"| UsbService
     ConfigRepo -.->|"config_changed(ConfigKey)"| AutomationService
-    ConfigRepo -.->|"config_changed(ConfigKey)"| Pages
+    ConfigRepo -.->|"config_changed"| Pages
     ThemeService --> Theme
     ActivityRepo --> ActivityDB
 
@@ -95,10 +99,10 @@ flowchart TB
 ```mermaid
 flowchart TD
     Entry["main.py"] --> QApplication["QApplication"]
+    Entry --> Config["ConfigRepository<br/>shared app-scoped instance"]
     Entry --> Theme["ThemeService"]
     Entry --> DisplayHardware["WindowsDisplayController"]
     Entry --> UsbHardware["WindowsUsbDeviceMonitor"]
-    Entry --> Config["ConfigRepository<br/>shared app-scoped instance"]
 
     Config -->|"load / validate"| AppConfig["AppConfig + AppSettings"]
     AppConfig -->|"serialize"| ConfigFile["config.json"]
@@ -117,9 +121,10 @@ flowchart TD
     Activity --> Automation
     Config -->|"USB monitoring settings"| Entry
 
-    UsbHardware --> QtUsb["QtUsbMonitorAdapter"]
     Entry --> MonitorService["UsbMonitorService"]
     MonitorService -->|"device_events subscription"| Automation
+    Entry --> QtUsb["QtUsbMonitorAdapter"]
+    UsbHardware --> QtUsb
     QtUsb --> MonitorService
 
     Entry --> Window["MainWindow"]
@@ -129,6 +134,12 @@ flowchart TD
     Automation --> Window
     Theme --> Window
     QtUsb --> Window
+    Window --> Pages["MainWindow pages"]
+    Window --> ServiceEvents["QtServiceEventAdapter"]
+    Automation -->|"activity_events"| ServiceEvents
+    Usb -->|"devices_changed"| ServiceEvents
+    Config -.->|"config_changed"| Pages
+    ServiceEvents -->|"Qt signals"| Pages
     Window -->|"app.exec()"| Running["Qt Event Loop"]
 ```
 
@@ -136,29 +147,51 @@ flowchart TD
 
 ```mermaid
 sequenceDiagram
-    participant Timer as QTimer / Qt Adapter
+    participant Timer as QtUsbMonitorAdapter
     participant Poll as QRunnable
     participant USB as WindowsUsbDeviceMonitor
     participant Monitor as UsbMonitorService
     participant Automation as AutomationService
     participant Display as DisplayService
     participant Hardware as WindowsDisplayController
+    participant QtEvents as QtServiceEventAdapter
+    participant ActivityPage
     participant Log as ActivityRepository
 
     loop Every configured interval
         Timer->>Poll: Start USB polling task
         Poll->>USB: get_devices()
         USB-->>Poll: Live UsbDevice list
-        Poll-->>Monitor: connected IDs or state
-        Monitor->>Monitor: Compare with previous state
+        Poll-->>Timer: completed(current device state)
+        Timer->>Monitor: handle_state(current device state)
         alt State changed
-            Monitor->>Automation: emit DeviceEvent
-            Automation->>Automation: Match device and trigger
-            Automation->>Display: switch_input(displayId, inputId)
-            Display->>Hardware: switch_input(displayId, inputId)
-            Hardware-->>Display: Success or exception
-            Automation->>Log: append ActivityEvent
-            Automation-->>Monitor: activity_events EventHook
+            Monitor-->>Automation: device_events(DeviceEvent)
+            Automation->>Automation: Match enabled automation
+            Automation->>Log: Record automation triggered
+            Automation-->>QtEvents: activity_events(ActivityEvent)
+            QtEvents-->>ActivityPage: Qt activity_event signal
+            loop Each action in brightness-first order
+                alt Set brightness
+                    Automation->>Display: set_brightness(displayId, value)
+                    Display->>Hardware: set_brightness(displayId, value)
+                    Hardware->>Hardware: monitorcontrol set_luminance(value)
+                    Hardware-->>Display: Success or exception
+                    Display-->>Automation: Return or raise
+                else Switch input
+                    Automation->>Display: switch_input(displayId, inputId)
+                    Display->>Hardware: switch_input(displayId, inputId)
+                    Hardware->>Hardware: monitorcontrol set_input_source(inputId)
+                    Hardware-->>Display: Success or exception
+                    Display-->>Automation: Return or raise
+                else Do nothing
+                    Automation->>Automation: Skip action
+                end
+                opt Hardware action attempted
+                    Automation->>Log: Record action result
+                    Automation-->>QtEvents: activity_events(ActivityEvent)
+                    QtEvents-->>ActivityPage: Qt activity_event signal
+                end
+            end
         end
     end
 ```
@@ -179,6 +212,7 @@ classDiagram
         +bool store_activity_logs
         +bool usb_monitor_enabled
         +int usb_monitor_interval_ms
+        +str active_theme
     }
 
     class ConfigKey {
@@ -231,6 +265,14 @@ classDiagram
         +ActionType type
         +str display_id
         +str input_id
+        +int brightness
+    }
+
+    class ActionType {
+        <<enumeration>>
+        SWITCH_INPUT
+        SET_BRIGHTNESS
+        DO_NOTHING
     }
 
     class DeviceEvent {
@@ -267,7 +309,7 @@ Monitor Switcher is a Windows desktop application with a layered architecture:
 - service layer: repository access and business logic
 - UI layer: PySide6 pages and widgets
 
-The app runs as a single desktop process and uses an event-driven loop to monitor USB state changes. When a configured device connects or disconnects, the app checks any matching automations and executes display input changes.
+The app runs as a single desktop process and uses an event-driven loop to monitor USB state changes. When a configured device connects or disconnects, the app checks matching automations and executes their brightness and input actions, applying brightness before switching inputs.
 
 ## 2. Runtime flow
 
@@ -289,7 +331,10 @@ QtUsbMonitorAdapter (Qt timer + worker pool)
    -> publishes DeviceEvent through EventHook
    -> AutomationService.handle_device_event()
    -> matches trigger
-   -> DisplayService.switch_input()
+   -> DisplayService.set_brightness() (if configured)
+   -> WindowsDisplayController.set_brightness()
+   -> monitorcontrol luminance change
+   -> DisplayService.switch_input() (after brightness)
    -> WindowsDisplayController.switch_input()
    -> monitorcontrol input source change
 ```
@@ -435,7 +480,8 @@ It enumerates all present Windows PnP devices, filters those whose `DeviceID` st
 
 Defined in `app/hardware/display.py`.
 
-- `DisplayController` defines `switch_input(display_id, input_id)`
+- `DisplayController` defines `switch_input(display_id, input_id)` and
+  `set_brightness(display_id, brightness)`
 - `DisplayDiscovery` defines `get_displays()`
 
 The concrete implementation is `WindowsDisplayController` in `app/hardware/windows_display.py`.
@@ -443,10 +489,10 @@ The concrete implementation is `WindowsDisplayController` in `app/hardware/windo
 That class combines:
 
 - `win32com.client` to enumerate `Win32_PnPEntity` devices and locate matching displays
-- `monitorcontrol` to query and change display input sources
+- `monitorcontrol` to query/change input sources and read/set brightness through DDC/CI
 - a map of display IDs to live `monitorcontrol` display objects
 
-The controller supports reading available inputs for each display, detecting the current input, and switching the display to a selected source.
+The controller supports reading available inputs and current state, switching inputs, and setting brightness where the monitor supports DDC/CI. VCP reads are spaced and retried for transient failures.
 
 ## 6. Services layer
 
@@ -456,8 +502,9 @@ The controller supports reading available inputs for each display, detecting the
 
 - loading persisted displays from config
 - discovering active displays if no config exists
-- refreshing current input state
+- refreshing current input and brightness state
 - switching a display to a requested input
+- setting display brightness
 
 This service keeps the UI and automation logic decoupled from the raw display APIs.
 
@@ -503,7 +550,8 @@ The logic is:
 - ignore disabled automations
 - match by `device_id`
 - match by connected/disconnected event type
-- call `DisplayService.switch_input()` for each action
+- apply brightness actions before input-switch actions
+- call `DisplayService.set_brightness()` and/or `DisplayService.switch_input()`
 - log automation-trigger and action outcomes; raw device events are not stored
 
 The service also exposes `get_activity_history()` and
@@ -550,7 +598,7 @@ into Qt signals for the Activity, My Devices, and Find My Device pages.
 
 ### 7.2 Pages
 
-- `MyDevicesPage`: displays configured displays and saved USB devices
+- `MyDevicesPage`: displays monitors with input and brightness controls, plus saved USB devices
 - `FindMyDevicePage`: lets the user detect and add a USB device
 - `AutomationsPage`: add/edit/delete automations
 - `ActivityPage`: shows filtered event history
@@ -563,7 +611,7 @@ The UI is designed to keep the core device and automation state in services whil
 The project uses the following packages:
 
 - `PySide6` for the desktop UI
-- `monitorcontrol` for display input enumeration and switching
+- `monitorcontrol` for display input control and DDC/CI brightness
 - `pywin32` for Windows COM / WMI access
 - `sqlite3` (standard library) for activity persistence
 - `json` and `pathlib` (standard library) for config persistence
@@ -575,7 +623,7 @@ The project is intentionally narrow and practical, but a few design constraints 
 - it is Windows-specific and not cross-platform
 - the automation system currently watches only a single USB monitor loop in `main.py`
 - automation triggers are limited to device connect/disconnect
-- action types are limited to switching display inputs
+- automation action types include input switching and brightness control
 - display discovery depends on display enumeration behavior on each machine
 
 The architecture is structured to be expanded:
@@ -587,4 +635,4 @@ The architecture is structured to be expanded:
 
 ## 10. Summary
 
-Monitor Switcher is a small automation tool for Windows desktops that translates USB hardware events into display input changes. The architecture is intentionally simple: a hardware abstraction layer, a thin service layer, a dataclass-based domain model, and a PySide6 UI backed by config and SQLite persistence.
+Monitor Switcher is a small automation tool for Windows desktops that translates USB hardware events into display brightness and input changes. The architecture is intentionally simple: a hardware abstraction layer, a thin service layer, a dataclass-based domain model, and a PySide6 UI backed by config and SQLite persistence.
