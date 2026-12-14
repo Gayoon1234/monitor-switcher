@@ -250,10 +250,10 @@ def _action(value: object) -> Action:
     action_type = ActionType(_string(data.get("type"), "action.type"))
     brightness = _optional_int(data.get("brightness"), "action.brightness")
 
-    if action_type is ActionType.SET_BRIGHTNESS and (
-        brightness is None or not 0 <= brightness <= 100
-    ):
-        raise ValueError("action.brightness must be between 0 and 100.")
+    if action_type is ActionType.SET_BRIGHTNESS:
+        brightness = 0 if brightness is None else brightness
+        if not 0 <= brightness <= 100:
+            raise ValueError("action.brightness must be between 0 and 100.")
 
     return Action(
         type=action_type,

@@ -200,10 +200,21 @@ def test_brightness_action_editor_selects_display_and_value(qapp):
     assert action_widget.display_combo.isEnabled()
     assert not action_widget.input_combo.isEnabled()
     assert action_widget.brightness_spin.isEnabled()
+    assert action_widget.brightness_spin.value() == 73
     assert action.type is ActionType.SET_BRIGHTNESS
     assert action.display_id == "display-1"
     assert action.input_id is None
     assert action.brightness == 73
+
+
+def test_brightness_action_defaults_to_zero(qapp):
+    action_widget = ActionWidget([])
+    action_widget.type_combo.setCurrentIndex(
+        action_widget.type_combo.findData(ActionType.SET_BRIGHTNESS)
+    )
+
+    assert action_widget.brightness_spin.value() == 0
+    assert action_widget.get_action().brightness == 0
 
 
 def test_automation_card_shows_brightness_action(qapp):

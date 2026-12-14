@@ -27,6 +27,10 @@ class Action:
     input_id: str | None = None
     brightness: int | None = None
 
+    def __post_init__(self):
+        if self.type is ActionType.SET_BRIGHTNESS and self.brightness is None:
+            self.brightness = 0
+
 
 @dataclass
 class Automation:

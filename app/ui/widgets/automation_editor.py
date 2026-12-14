@@ -302,7 +302,7 @@ class ActionWidget(QWidget):
         self.brightness_spin = QSpinBox()
         self.brightness_spin.setRange(0, 100)
         self.brightness_spin.setSuffix("%")
-        self.brightness_spin.setValue(50)
+        self.brightness_spin.setValue(0)
 
         self.input_control = self._create_control(
             "Target input",
