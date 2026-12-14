@@ -321,7 +321,7 @@ Defined in `app/models/display.py`.
   - `current_input`: last known active input
   - `brightness`: current DDC/CI luminance value, when supported
 
-The display identity and inputs are persisted to `config.json` and used to map display IDs to actual hardware devices. Brightness is read from the monitor at startup and controlled from the My Devices page; the live value is not persisted.
+The display identity and inputs are persisted to `config.json` and used to map display IDs to actual hardware devices. Brightness is read from the monitor at startup and controlled from the My Devices page; the live value is not persisted. Windows VCP reads are spaced to accommodate slower monitor controllers and transient `VCPError` failures are retried twice.
 
 ### 3.2 USB device models
 
