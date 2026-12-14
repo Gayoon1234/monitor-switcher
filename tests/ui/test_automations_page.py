@@ -11,7 +11,7 @@ from app.models.automation import (
 from app.models.config import ConfigKey
 from app.ui.widgets.automations_card import AutomationCard
 from app.ui.pages.automations import AutomationsPage
-from app.ui.widgets.automation_editor import ActionWidget
+from app.ui.widgets.automation_editor import ActionWidget, AutomationEditor
 
 
 class RepositoryStub:
@@ -175,3 +175,22 @@ def test_do_nothing_action_disables_display_controls(qapp):
 
     assert not action.display_combo.isEnabled()
     assert not action.input_combo.isEnabled()
+
+
+def test_add_action_button_adds_action_to_existing_automation(qapp):
+    editor = AutomationEditor(
+        DisplayServiceStub(),
+        UsbServiceStub(),
+        make_automation("Dock connects", True),
+    )
+    add_action_button = next(
+        button
+        for button in editor.findChildren(QPushButton)
+        if button.text() == "＋  Add action"
+    )
+
+    add_action_button.click()
+
+    assert len(editor.action_widgets) == 2
+    assert editor.action_widgets[1].action is None
+    editor.close()

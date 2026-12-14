@@ -134,7 +134,9 @@ class AutomationEditor(QDialog):
 
         add_action_button = QPushButton("＋  Add action")
         add_action_button.setObjectName("secondaryButton")
-        add_action_button.clicked.connect(self._add_action)
+        add_action_button.clicked.connect(
+            lambda _checked=False: self._add_action()
+        )
         form_layout.addWidget(add_action_button)
         form_layout.addStretch()
         scroll_area.setWidget(form_content)
