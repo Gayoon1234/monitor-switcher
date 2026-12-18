@@ -4,8 +4,10 @@ import sys
 from PySide6.QtWidgets import QApplication
 
 from app.adapters.qt.usb_monitor_adapter import QtUsbMonitorAdapter
-from app.hardware.windows_display import WindowsDisplayController
-from app.hardware.windows_usb import WindowsUsbDeviceMonitor
+from app.hardware.platform import (
+    create_display_controller,
+    create_usb_monitor,
+)
 from app.services.activity_repository import ActivityRepository
 from app.services.automation_service import AutomationService
 from app.services.config_repository import ConfigRepository
@@ -33,12 +35,12 @@ def main() -> int:
     theme_service.set_active_theme(settings.active_theme)
     app.setStyleSheet(theme_service.get_stylesheet())
 
-    display_controller = WindowsDisplayController()
-    usb_monitor = WindowsUsbDeviceMonitor()
+    display_controller, display_discovery = create_display_controller()
+    usb_monitor = create_usb_monitor()
 
     display_service = DisplayService(
         display_controller=display_controller,
-        display_discovery=display_controller,
+        display_discovery=display_discovery,
         repository=repository,
     )
 

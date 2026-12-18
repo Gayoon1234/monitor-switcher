@@ -7,11 +7,10 @@ class TriggerType(Enum):
     DEVICE_CONNECTED = "device_connected"
     DEVICE_DISCONNECTED = "device_disconnected"
 
-# Do nothing doesn't do anything (crazy I know) but is used for testing.
-# Or to create a placeholder.
-# Automations only switch the display input - but can be expanded later.
+# Do nothing is useful as a placeholder.
 class ActionType(Enum):
     SWITCH_INPUT = "switch_input"
+    SET_BRIGHTNESS = "set_brightness"
     DO_NOTHING = "do_nothing"
 
 
@@ -26,6 +25,11 @@ class Action:
     type: ActionType
     display_id: str | None = None
     input_id: str | None = None
+    brightness: int | None = None
+
+    def __post_init__(self):
+        if self.type is ActionType.SET_BRIGHTNESS and self.brightness is None:
+            self.brightness = 0
 
 
 @dataclass
@@ -35,3 +39,9 @@ class Automation:
     enabled: bool # skip this automation if false
     trigger: Trigger # Trigger type + device id (i.e. when device X connects or disconnects) 
     actions: list[Action] # ActionType + display + input (i.e. switch display Y to input Z)
+
+    def __post_init__(self):
+        self.actions = sorted(
+            self.actions,
+            key=lambda action: action.type is not ActionType.SET_BRIGHTNESS,
+        )

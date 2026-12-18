@@ -13,6 +13,10 @@ class DisplayController(ABC):
     def switch_input(self, display_id: str, input_id: str) -> None:
         pass
 
+    @abstractmethod
+    def set_brightness(self, display_id: str, brightness: int) -> None:
+        pass
+
 
 class DisplayDiscovery(ABC):
 

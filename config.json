@@ -12,12 +12,14 @@
                 {
                     "type": "switch_input",
                     "display_id": "display-001",
-                    "input_id": "HDMI1"
+                    "input_id": "HDMI1",
+                    "brightness": null
                 },
                 {
                     "type": "switch_input",
                     "display_id": "display-002",
-                    "input_id": "ANALOG1"
+                    "input_id": "ANALOG1",
+                    "brightness": null
                 }
             ]
         },
@@ -31,14 +33,22 @@
             },
             "actions": [
                 {
-                    "type": "switch_input",
+                    "type": "set_brightness",
                     "display_id": "display-001",
-                    "input_id": "ANALOG1"
+                    "input_id": null,
+                    "brightness": 100
                 },
                 {
                     "type": "switch_input",
                     "display_id": "display-002",
-                    "input_id": "DVI1"
+                    "input_id": "DVI1",
+                    "brightness": null
+                },
+                {
+                    "type": "switch_input",
+                    "display_id": "display-001",
+                    "input_id": "ANALOG1",
+                    "brightness": null
                 }
             ]
         }

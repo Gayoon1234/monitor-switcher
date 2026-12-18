@@ -1,14 +1,23 @@
 import logging
+import time
+from collections.abc import Callable
+from typing import TypeVar
 
 import win32com.client
 
 from monitorcontrol import InputSource, get_monitors
+from monitorcontrol.vcp.vcp_abc import VCPError
 
 from app.hardware.display import DisplayController, DisplayDiscovery
 from app.models.display import Display, DisplayInput, InputType
 
 
 logger = logging.getLogger(__name__)
+
+_ReadResult = TypeVar("_ReadResult")
+_VCP_READ_ATTEMPTS = 3
+_VCP_COMMAND_DELAY_SECONDS = 0.05
+_VCP_RETRY_DELAY_SECONDS = 0.1
 
 
 class WindowsDisplayController(DisplayController, DisplayDiscovery):
@@ -42,6 +51,18 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
         if display is not None:
             display.current_input = input_id
 
+    def set_brightness(self, display_id: str, brightness: int) -> None:
+        display_object = self._display_object_map.get(display_id)
+        if display_object is None:
+            raise KeyError(f"Display not configured for switching: {display_id}")
+
+        with display_object:
+            display_object.set_luminance(brightness)
+
+        display = self._display_lookup.get(display_id)
+        if display is not None:
+            display.brightness = brightness
+
     def get_displays(self) -> list[Display]:
         wmi = win32com.client.GetObject("winmgmts:")
         # Win32_DesktopMonitor does not detect my beloved hp w1907, so PnPEntity it is.
@@ -64,6 +85,7 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
 
             inputs = self._get_inputs(display_object)
             current_input = self._get_current_input(display_object, inputs)
+            brightness = self._get_brightness(display_object)
 
             result.append(
                 Display(
@@ -72,10 +94,27 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
                     windows_device_id=device.DeviceID,
                     inputs=inputs,
                     current_input=current_input,
+                    brightness=brightness,
                 )
             )
 
         return result
+
+    def _get_brightness(self, display_object) -> int | None:
+        if display_object is None:
+            return None
+
+        try:
+            return self._read_vcp(
+                display_object,
+                display_object.get_luminance,
+            )
+        except Exception:
+            logger.exception(
+                "Could not read brightness for display %r",
+                display_object,
+            )
+            return None
 
 
     def _get_inputs(self, display_object) -> list[DisplayInput]:
@@ -83,24 +122,30 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
             return []
 
         try:
-            with display_object:
-                capabilities = display_object.get_vcp_capabilities()
-        except Exception:
-            # get_vcp_capabilities does not work on the HP w1907...don't know why...
-            logger.exception(
-                "Could not read VCP capabilities for display %r",
-                getattr(display_object, "vcp", None),
+            capabilities = self._read_vcp(
+                display_object,
+                display_object.get_vcp_capabilities,
             )
+        except Exception:
             vcp = getattr(display_object, "vcp", None)
             if (
                 getattr(vcp, "description", None)
                 == "HP w1907 Wide LCD Monitor"
             ):
+                logger.warning(
+                    "VCP capabilities are unavailable for %s; "
+                    "using the known input list",
+                    vcp.description,
+                )
                 return [
                     DisplayInput("ANALOG1", InputType.ANALOG),
                     DisplayInput("DVI1", InputType.DVI),
                 ]
 
+            logger.exception(
+                "Could not read VCP capabilities for display %r",
+                vcp,
+            )
             return []
 
         return [
@@ -146,8 +191,10 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
             return None
 
         try:
-            with display_object:
-                value = display_object.get_input_source()
+            value = self._read_vcp(
+                display_object,
+                display_object.get_input_source,
+            )
         except Exception:
             logger.exception(
                 "Could not read the current input for display %r",
@@ -160,3 +207,23 @@ class WindowsDisplayController(DisplayController, DisplayDiscovery):
                 return input_source.name
 
         return None
+
+    def _read_vcp(
+        self,
+        display_object,
+        read: Callable[[], _ReadResult],
+    ) -> _ReadResult:
+        for attempt in range(_VCP_READ_ATTEMPTS):
+            try:
+                with display_object:
+                    value = read()
+            except VCPError:
+                if attempt + 1 == _VCP_READ_ATTEMPTS:
+                    time.sleep(_VCP_COMMAND_DELAY_SECONDS)
+                    raise
+                time.sleep(_VCP_RETRY_DELAY_SECONDS)
+            else:
+                time.sleep(_VCP_COMMAND_DELAY_SECONDS)
+                return value
+
+        raise AssertionError("VCP read retry loop exited unexpectedly")

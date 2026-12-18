@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QScrollArea,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -121,7 +122,7 @@ class AutomationEditor(QDialog):
         actions_label = QLabel("Actions")
         actions_label.setObjectName("sectionTitle")
         actions_description = QLabel(
-            "Choose the display input to switch to."
+            "Choose display actions, such as switching input or setting brightness."
         )
         actions_description.setObjectName("mutedText")
         actions_description.setWordWrap(True)
@@ -134,7 +135,9 @@ class AutomationEditor(QDialog):
 
         add_action_button = QPushButton("＋  Add action")
         add_action_button.setObjectName("secondaryButton")
-        add_action_button.clicked.connect(self._add_action)
+        add_action_button.clicked.connect(
+            lambda _checked=False: self._add_action()
+        )
         form_layout.addWidget(add_action_button)
         form_layout.addStretch()
         scroll_area.setWidget(form_content)
@@ -286,25 +289,40 @@ class ActionWidget(QWidget):
             ActionType.SWITCH_INPUT,
         )
         self.type_combo.addItem(
+            "Set brightness",
+            ActionType.SET_BRIGHTNESS,
+        )
+        self.type_combo.addItem(
             "Do nothing",
             ActionType.DO_NOTHING,
         )
 
         self.display_combo = QComboBox()
         self.input_combo = QComboBox()
+        self.brightness_spin = QSpinBox()
+        self.brightness_spin.setRange(0, 100)
+        self.brightness_spin.setSuffix("%")
+        self.brightness_spin.setValue(0)
 
-        for label_text, combo in (
-            ("Action type", self.type_combo),
-            ("Display", self.display_combo),
-            ("Target input", self.input_combo),
-        ):
-            control = QWidget()
-            control_layout = QVBoxLayout(control)
-            control_layout.setContentsMargins(0, 0, 0, 0)
-            control_layout.setSpacing(4)
-            control_layout.addWidget(QLabel(label_text))
-            control_layout.addWidget(combo)
-            controls_layout.addWidget(control, 1)
+        self.input_control = self._create_control(
+            "Target input",
+            self.input_combo,
+        )
+        self.brightness_control = self._create_control(
+            "Brightness",
+            self.brightness_spin,
+        )
+        controls_layout.addWidget(
+            self._create_control("Action type", self.type_combo),
+            1,
+        )
+        controls_layout.addWidget(
+            self._create_control("Display", self.display_combo),
+            1,
+        )
+        controls_layout.addWidget(self.input_control, 1)
+        controls_layout.addWidget(self.brightness_control, 1)
+
         layout.addLayout(controls_layout)
 
         self.display_combo.currentIndexChanged.connect(
@@ -313,6 +331,15 @@ class ActionWidget(QWidget):
         self.type_combo.currentIndexChanged.connect(
             self._update_controls
         )
+
+    def _create_control(self, label_text, control):
+        container = QWidget()
+        control_layout = QVBoxLayout(container)
+        control_layout.setContentsMargins(0, 0, 0, 0)
+        control_layout.setSpacing(4)
+        control_layout.addWidget(QLabel(label_text))
+        control_layout.addWidget(control)
+        return container
 
     def _load_data(self):
         self.display_combo.clear()
@@ -341,6 +368,9 @@ class ActionWidget(QWidget):
                 self.display_combo.setCurrentIndex(
                     display_index
                 )
+
+            if self.action.brightness is not None:
+                self.brightness_spin.setValue(self.action.brightness)
 
         self._load_inputs()
         self._update_controls()
@@ -386,19 +416,37 @@ class ActionWidget(QWidget):
         self._update_controls()
 
     def _update_controls(self):
+        action_type = self.type_combo.currentData()
         is_switch_action = (
-            self.type_combo.currentData() == ActionType.SWITCH_INPUT
+            action_type == ActionType.SWITCH_INPUT
+        )
+        is_brightness_action = (
+            action_type == ActionType.SET_BRIGHTNESS
         )
         self.display_combo.setEnabled(
-            is_switch_action and bool(self.displays)
+            (is_switch_action or is_brightness_action)
+            and bool(self.displays)
         )
         self.input_combo.setEnabled(
             is_switch_action and self.input_combo.count() > 0
         )
+        self.input_control.setVisible(is_switch_action)
+        self.brightness_spin.setEnabled(is_brightness_action)
+        self.brightness_control.setVisible(is_brightness_action)
 
     def get_action(self) -> Action:
+        action_type = self.type_combo.currentData()
         return Action(
-            type=self.type_combo.currentData(),
+            type=action_type,
             display_id=self.display_combo.currentData(),
-            input_id=self.input_combo.currentData(),
+            input_id=(
+                self.input_combo.currentData()
+                if action_type is ActionType.SWITCH_INPUT
+                else None
+            ),
+            brightness=(
+                self.brightness_spin.value()
+                if action_type is ActionType.SET_BRIGHTNESS
+                else None
+            ),
         )

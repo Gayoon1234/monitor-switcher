@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QPushButton
+from PySide6.QtWidgets import QLabel, QPushButton
 
 from app.events import EventHook
 from app.models.automation import (
@@ -9,9 +9,10 @@ from app.models.automation import (
     TriggerType,
 )
 from app.models.config import ConfigKey
+from app.models.display import Display
 from app.ui.widgets.automations_card import AutomationCard
 from app.ui.pages.automations import AutomationsPage
-from app.ui.widgets.automation_editor import ActionWidget
+from app.ui.widgets.automation_editor import ActionWidget, AutomationEditor
 
 
 class RepositoryStub:
@@ -30,8 +31,11 @@ class RepositoryStub:
 
 
 class DisplayServiceStub:
+    def __init__(self, displays=None):
+        self.displays = displays or []
+
     def get_displays(self):
-        return []
+        return self.displays
 
 
 class UsbServiceStub:
@@ -175,3 +179,85 @@ def test_do_nothing_action_disables_display_controls(qapp):
 
     assert not action.display_combo.isEnabled()
     assert not action.input_combo.isEnabled()
+    assert not action.brightness_spin.isEnabled()
+
+
+def test_brightness_action_editor_selects_display_and_value(qapp):
+    display = Display(
+        id="display-1",
+        name="Main Display",
+        windows_device_id="DISPLAY\\MAIN",
+        inputs=[],
+    )
+    action_widget = ActionWidget([display])
+    action_widget.type_combo.setCurrentIndex(
+        action_widget.type_combo.findData(ActionType.SET_BRIGHTNESS)
+    )
+    action_widget.brightness_spin.setValue(73)
+
+    action = action_widget.get_action()
+
+    assert action_widget.display_combo.isEnabled()
+    assert not action_widget.input_combo.isEnabled()
+    assert action_widget.brightness_spin.isEnabled()
+    assert action_widget.brightness_spin.value() == 73
+    assert action.type is ActionType.SET_BRIGHTNESS
+    assert action.display_id == "display-1"
+    assert action.input_id is None
+    assert action.brightness == 73
+
+
+def test_brightness_action_defaults_to_zero(qapp):
+    action_widget = ActionWidget([])
+    action_widget.type_combo.setCurrentIndex(
+        action_widget.type_combo.findData(ActionType.SET_BRIGHTNESS)
+    )
+
+    assert action_widget.brightness_spin.value() == 0
+    assert action_widget.get_action().brightness == 0
+
+
+def test_automation_card_shows_brightness_action(qapp):
+    automation = make_automation("Set desk brightness", True)
+    automation.actions = [
+        Action(
+            ActionType.SET_BRIGHTNESS,
+            display_id="display-1",
+            brightness=73,
+        )
+    ]
+    display = Display(
+        id="display-1",
+        name="Main Display",
+        windows_device_id="DISPLAY\\MAIN",
+        inputs=[],
+    )
+    card = AutomationCard(
+        automation,
+        DisplayServiceStub([display]),
+        UsbServiceStub(),
+    )
+
+    assert any(
+        label.text() == "Main Display  →  Brightness 73%"
+        for label in card.findChildren(QLabel)
+    )
+
+
+def test_add_action_button_adds_action_to_existing_automation(qapp):
+    editor = AutomationEditor(
+        DisplayServiceStub(),
+        UsbServiceStub(),
+        make_automation("Dock connects", True),
+    )
+    add_action_button = next(
+        button
+        for button in editor.findChildren(QPushButton)
+        if button.text() == "＋  Add action"
+    )
+
+    add_action_button.click()
+
+    assert len(editor.action_widgets) == 2
+    assert editor.action_widgets[1].action is None
+    editor.close()

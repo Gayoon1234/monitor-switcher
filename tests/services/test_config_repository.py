@@ -81,6 +81,50 @@ def test_get_config_loads_typed_models(tmp_path):
     ]
 
 
+def test_brightness_action_round_trips_in_config(tmp_path):
+    automation = make_automation()
+    automation.actions = [
+        Action(
+            ActionType.SET_BRIGHTNESS,
+            display_id="display-1",
+            brightness=72,
+        )
+    ]
+    repository = ConfigRepository(tmp_path / "config.json")
+
+    repository.update_config(ConfigKey.AUTOMATIONS, [automation])
+
+    assert repository.get_config(ConfigKey.AUTOMATIONS) == [automation]
+
+
+@pytest.mark.parametrize("brightness", [-1, 101, True])
+def test_brightness_action_rejects_invalid_value(brightness):
+    data = AppConfig(automations=[make_automation()]).to_dict()
+    action = data["automations"][0]["actions"][0]
+    action["type"] = ActionType.SET_BRIGHTNESS.value
+    action["brightness"] = brightness
+
+    with pytest.raises(ValueError, match="Invalid automation"):
+        AppConfig.from_dict(data)
+
+
+def test_missing_brightness_action_value_defaults_to_zero():
+    action = Action(ActionType.SET_BRIGHTNESS)
+
+    assert action.brightness == 0
+
+
+def test_missing_brightness_in_config_defaults_to_zero():
+    data = AppConfig(automations=[make_automation()]).to_dict()
+    action = data["automations"][0]["actions"][0]
+    action["type"] = ActionType.SET_BRIGHTNESS.value
+    action.pop("brightness")
+
+    automation = AppConfig.from_dict(data).automations[0]
+
+    assert automation.actions[0].brightness == 0
+
+
 def test_add_and_remove_config_items_persist_and_notify(tmp_path):
     repository = ConfigRepository(tmp_path / "config.json")
     changes = []
@@ -144,6 +188,21 @@ def test_update_config_persists_values_and_returns_isolated_copies(tmp_path):
         usb_monitor_enabled=False,
         usb_monitor_interval_ms=1250,
     )
+
+
+def test_display_brightness_is_not_persisted(tmp_path):
+    config_path = tmp_path / "config.json"
+    display = make_display()
+    display.brightness = 58
+    repository = ConfigRepository(config_path)
+
+    repository.update_config(ConfigKey.DISPLAYS, [display])
+
+    saved_data = json.loads(config_path.read_text(encoding="utf-8"))
+    assert "brightness" not in saved_data["displays"][0]
+    assert ConfigRepository(config_path).get_config(
+        ConfigKey.DISPLAYS
+    )[0].brightness is None
 
 
 def test_settings_default_values_and_legacy_migration(tmp_path):
