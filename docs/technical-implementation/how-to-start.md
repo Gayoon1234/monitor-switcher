@@ -62,6 +62,29 @@ From the repository root, run:
 uv run python main.py
 ```
 
+## Create a Windows release
+
+The GitHub Actions release workflow builds a standalone Windows executable
+whenever a version tag matching `v*` is pushed. Before tagging a release, add
+the app icon at `assets\monitor-switcher.ico`, then commit and push the icon and
+all release changes to `main`.
+
+From the repository root, tag the release commit and push the tag. Replace
+`v1.0.0` with the version you are releasing:
+
+```powershell
+git switch main
+git pull --ff-only
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The workflow builds `MonitorSwitcher.exe` and attaches it to the GitHub release
+for that tag. It creates the release if one does not already exist. Check the
+repository's **Actions** tab for the build result and **Releases** for the
+executable. The icon must be included in the commit the tag points to; pushing
+an icon to `main` after tagging does not change that release build.
+
 ## Run tests and code checks
 
 ```powershell

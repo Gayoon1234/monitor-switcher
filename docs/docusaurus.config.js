@@ -6,6 +6,7 @@ const darkCodeTheme = themes.dracula;
 const config = {
   title: 'Monitor Switcher',
   tagline: 'Automate monitor inputs from USB device events',
+  favicon: 'img/monitor-switcher.png',
   url: 'https://gayoon1234.github.io',
   baseUrl: '/monitor-switcher/',
   organizationName: 'Gayoon1234',
@@ -46,6 +47,10 @@ const config = {
     ({
       navbar: {
         title: 'Monitor Switcher',
+        logo: {
+          alt: 'Monitor Switcher logo',
+          src: 'img/monitor-switcher.png',
+        },
         items: [
           {
             type: 'docSidebar',
