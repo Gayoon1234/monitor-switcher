@@ -1,6 +1,8 @@
 import logging
 import sys
+from pathlib import Path
 
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
 from app.adapters.qt.usb_monitor_adapter import QtUsbMonitorAdapter
@@ -27,11 +29,27 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
+def resource_path(relative_path: str) -> Path:
+    bundle_directory = Path(
+        getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)
+    )
+    return bundle_directory / relative_path
+
+
 def main() -> int:
     app = QApplication(sys.argv)
+    icon_path = resource_path("assets/monitor-switcher.ico")
+    if icon_path.is_file():
+        app.setWindowIcon(QIcon(str(icon_path)))
+
     repository = ConfigRepository()
     settings = repository.get_config(ConfigKey.SETTINGS)
-    theme_service = ThemeService()
+    theme_path = (
+        resource_path("theme.json")
+        if getattr(sys, "frozen", False)
+        else Path("theme.json")
+    )
+    theme_service = ThemeService(str(theme_path))
     theme_service.set_active_theme(settings.active_theme)
     app.setStyleSheet(theme_service.get_stylesheet())
 

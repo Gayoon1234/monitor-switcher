@@ -10,6 +10,12 @@
             },
             "actions": [
                 {
+                    "type": "set_brightness",
+                    "display_id": "display-001",
+                    "input_id": null,
+                    "brightness": 0
+                },
+                {
                     "type": "switch_input",
                     "display_id": "display-001",
                     "input_id": "HDMI1",
@@ -36,7 +42,7 @@
                     "type": "set_brightness",
                     "display_id": "display-001",
                     "input_id": null,
-                    "brightness": 100
+                    "brightness": 25
                 },
                 {
                     "type": "switch_input",
