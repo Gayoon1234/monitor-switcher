@@ -43,6 +43,22 @@ Explore the documentation for setup instructions, architecture details and imple
 - [Performance testing](docs/technical-implementation/performance-testing.md)
 - [Roadmap](docs/road-map.md)
 
+## Windows executable
+
+To build the standalone Windows executable locally, run:
+
+```powershell
+.\build.ps1
+```
+
+The executable is written to `dist\MonitorSwitcher.exe`. To use a custom app
+and executable icon, add your `.ico` file at
+`assets\monitor-switcher.ico` before building.
+
+Pushing a version tag such as `v1.0.0` builds the executable and attaches it to
+the matching GitHub release. If no release exists for the tag, the workflow
+creates one.
+
 ## Project Status
 
 Monitor Switcher is an actively developed personal open-source project.
